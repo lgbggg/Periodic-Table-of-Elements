@@ -1,0 +1,1798 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>化学元素周期表 · 高中版</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#0b0f16;
+    --bg2:#0f151f;
+    --line:rgba(255,255,255,.08);
+    --line2:rgba(255,255,255,.15);
+    --txt:#e6edf3;
+    --dim:#8b98a9;
+    --dim2:#5d6b7d;
+    --cs:64px;
+    --gap:5px;
+  }
+  html,body{height:100%}
+  body{
+    background:
+      radial-gradient(1200px 700px at 15% -10%, rgba(77,171,247,.10), transparent 60%),
+      radial-gradient(900px 600px at 95% 110%, rgba(177,151,252,.10), transparent 60%),
+      var(--bg);
+    color:var(--txt);
+    font-family:"Microsoft YaHei UI","PingFang SC","Segoe UI",system-ui,-apple-system,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overflow:hidden;
+  }
+  .app{height:100vh;display:flex;flex-direction:column;padding:14px 18px 12px;gap:10px}
+
+  /* ---------- 顶栏 ---------- */
+  header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{
+    width:38px;height:38px;border-radius:11px;flex:none;
+    background:linear-gradient(140deg,#4dabf7,#b197fc 55%,#69db7c);
+    display:grid;place-items:center;font-weight:800;font-size:15px;color:#06121f;
+    box-shadow:0 6px 20px rgba(77,171,247,.25);
+  }
+  h1{font-size:18px;font-weight:700;letter-spacing:.4px}
+  h1 span{font-size:11.5px;font-weight:400;color:var(--dim);margin-left:8px;letter-spacing:0}
+  .searchBox{position:relative}
+  .searchBox input{
+    width:230px;padding:8px 12px 8px 32px;border-radius:9px;
+    background:rgba(255,255,255,.04);border:1px solid var(--line);
+    color:var(--txt);font-size:12.5px;font-family:inherit;outline:none;transition:.18s;
+  }
+  .searchBox input:focus{border-color:rgba(77,171,247,.55);background:rgba(77,171,247,.07);width:260px}
+  .searchBox svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);opacity:.45}
+
+  /* ---------- 筛选器 ---------- */
+  .filterBar{display:flex;flex-direction:column;gap:7px}
+  .fRow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .fLabel{font-size:11px;color:var(--dim2);width:38px;flex:none;letter-spacing:1px}
+  .chip{
+    padding:5px 11px;border-radius:8px;font-size:12px;cursor:pointer;
+    background:rgba(255,255,255,.035);border:1px solid var(--line);
+    color:#b8c4d4;transition:.16s;user-select:none;white-space:nowrap;
+  }
+  .chip:hover{background:rgba(255,255,255,.08);color:#fff;border-color:var(--line2)}
+  .chip.on{background:rgba(77,171,247,.18);border-color:rgba(77,171,247,.6);color:#d6ecff;box-shadow:0 0 0 1px rgba(77,171,247,.25) inset}
+  .chip.clear{color:var(--dim)}
+  .divider{width:1px;height:16px;background:var(--line);margin:0 3px}
+
+  .trend{
+    font-size:12px;color:#a9bdcf;line-height:1.65;
+    background:linear-gradient(90deg,rgba(77,171,247,.09),rgba(177,151,252,.05));
+    border:1px solid rgba(77,171,247,.18);border-left:2px solid rgba(77,171,247,.7);
+    padding:8px 12px;border-radius:7px;min-height:34px;display:block;
+  }
+  .trend b{color:#8ecbff;font-weight:600}
+  .trend em{color:#f2cc60;font-style:normal}
+
+  /* ---------- 主体 ---------- */
+  main{flex:1;display:flex;gap:16px;min-height:0}
+  .tableArea{flex:1;min-width:0;display:flex;flex-direction:column;gap:9px}
+  .scrollX{flex:1;overflow:auto;display:flex;align-items:flex-start;padding-bottom:4px}
+  .grid{
+    display:grid;
+    grid-template-columns:20px repeat(18,var(--cs));
+    grid-template-rows:19px repeat(7,var(--cs)) 11px var(--cs) var(--cs);
+    gap:var(--gap);
+    margin:auto;
+  }
+  .ph{
+    display:flex;align-items:center;justify-content:center;
+    font-size:calc(var(--cs)*.18);color:#4e5c6b;letter-spacing:.5px;
+  }
+  .gh{
+    display:flex;align-items:flex-end;justify-content:center;padding-bottom:3px;
+    font-size:calc(var(--cs)*.17);color:#61707f;letter-spacing:.5px;
+  }
+  .gh.main{color:#7f8fa2}
+  .gh.sub{color:#6b7b8c}
+  .cell{
+    position:relative;border-radius:7px;cursor:pointer;
+    border:1px solid var(--c-bd);background:var(--c-bg);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    transition:transform .13s ease,box-shadow .13s ease,opacity .2s ease,filter .2s ease;
+    overflow:hidden;
+  }
+  .cell .z{position:absolute;top:3px;left:5px;font-size:calc(var(--cs)*.19);color:rgba(255,255,255,.46);line-height:1;font-weight:600}
+  .cell .nm{font-size:calc(var(--cs)*.44);font-weight:700;line-height:1.02;color:#f2f7fc;letter-spacing:0}
+  .cell .sym{font-size:calc(var(--cs)*.215);font-weight:600;line-height:1.15;color:var(--c-fg);letter-spacing:.5px;margin-top:2px}
+  .cell.noname .sym{font-size:calc(var(--cs)*.40);margin-top:0;letter-spacing:.5px}
+  .cell:hover{transform:translateY(-2px) scale(1.045);box-shadow:0 8px 22px rgba(0,0,0,.55),0 0 0 1px var(--c-bd);z-index:5}
+  .cell.sel{box-shadow:0 0 0 2px #fff,0 0 22px var(--c-bd);z-index:6}
+  .cell.dim{opacity:.13;filter:saturate(.25)}
+  .cell.dim:hover{opacity:.75;filter:none}
+  .cell.hit{box-shadow:0 0 0 1.5px var(--c-fg) inset}
+  .fLabelCell{
+    display:flex;align-items:center;justify-content:flex-end;padding-right:8px;
+    font-size:11px;color:var(--dim2);letter-spacing:1px;
+  }
+
+  /* ---------- 图例 ---------- */
+  .legend{display:flex;flex-wrap:wrap;gap:5px 14px;font-size:11px;color:var(--dim)}
+  .legend i{display:inline-block;width:9px;height:9px;border-radius:2.5px;margin-right:5px;vertical-align:-1px}
+
+  /* ---------- 详情面板 ---------- */
+  aside{
+    width:352px;flex:none;border-radius:14px;
+    background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015));
+    border:1px solid var(--line);overflow-y:auto;overflow-x:hidden;
+    padding:0 0 14px;position:relative;
+  }
+  aside::-webkit-scrollbar,.scrollX::-webkit-scrollbar{width:7px;height:7px}
+  aside::-webkit-scrollbar-thumb,.scrollX::-webkit-scrollbar-thumb{background:rgba(255,255,255,.13);border-radius:4px}
+  aside::-webkit-scrollbar-track,.scrollX::-webkit-scrollbar-track{background:transparent}
+
+  .glist{display:none;flex-wrap:wrap;gap:5px;padding:11px 14px;align-items:center;border-bottom:1px solid var(--line);background:rgba(0,0,0,.18)}
+  .glist.show{display:flex}
+  .glabel{font-size:10.5px;color:var(--dim2);margin-right:3px;letter-spacing:.5px}
+  .gpill{
+    font-size:11.5px;padding:3px 9px;border-radius:6px;cursor:pointer;font-weight:600;
+    border:1px solid var(--c-bd);background:var(--c-bg);color:var(--c-fg);transition:.14s;
+  }
+  .gpill:hover{transform:translateY(-1px);box-shadow:0 4px 10px rgba(0,0,0,.4)}
+  .gpill.on{background:var(--c-fg);color:#0b0f16;border-color:var(--c-fg)}
+  #panel{min-height:420px}
+
+  .empty{
+    min-height:420px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:14px;padding:30px;text-align:center;color:var(--dim2);
+  }
+  .empty .ico{
+    width:56px;height:56px;border-radius:16px;display:grid;place-items:center;
+    border:1px dashed rgba(255,255,255,.16);font-size:24px;color:rgba(255,255,255,.2);
+  }
+  .empty p{font-size:12.5px;line-height:1.9}
+  .empty b{color:#9db0c5;font-weight:600}
+
+  .pHead{
+    padding:18px 18px 16px;display:flex;gap:14px;align-items:center;
+    background:linear-gradient(135deg,var(--c-a),transparent 78%);
+    border-bottom:1px solid var(--line);
+  }
+  .pSym{
+    width:66px;height:66px;flex:none;border-radius:14px;display:grid;place-items:center;
+    font-size:29px;font-weight:800;color:var(--c);
+    background:rgba(0,0,0,.28);border:1px solid var(--c-bd);
+    box-shadow:0 0 26px var(--c-a);
+  }
+  .pName{font-size:20px;font-weight:700;line-height:1.25;display:flex;align-items:baseline;gap:8px}
+  .pName span{font-size:11.5px;font-weight:400;color:var(--dim);letter-spacing:.3px}
+  .pBadges{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+  .badge{font-size:10.5px;padding:2.5px 8px;border-radius:20px;border:1px solid var(--c-bd);color:var(--c);background:rgba(0,0,0,.25)}
+  .badge.ghost{border-color:var(--line2);color:#9fb0c3;background:rgba(255,255,255,.04)}
+
+  .pGrid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);margin:0;border-bottom:1px solid var(--line)}
+  .pGrid>div{background:#0d131c;padding:9px 14px}
+  .pGrid i{display:block;font-size:10.5px;color:var(--dim2);font-style:normal;margin-bottom:3px}
+  .pGrid b{font-size:13px;font-weight:600;color:#dfe8f2}
+
+  .pSec{padding:13px 18px 0}
+  .pSec h4{
+    font-size:11px;font-weight:600;color:var(--dim);letter-spacing:1.4px;margin-bottom:8px;
+    display:flex;align-items:center;gap:7px;
+  }
+  .pSec h4::before{content:"";width:2px;height:11px;background:var(--c);border-radius:2px;opacity:.85}
+  .pSec ul{list-style:none;display:flex;flex-direction:column;gap:7px}
+  .pSec li{font-size:12.5px;line-height:1.68;color:#c6d3e1;padding-left:13px;position:relative}
+  .pSec li::before{content:"";position:absolute;left:0;top:8px;width:4px;height:4px;border-radius:50%;background:var(--c);opacity:.75}
+  .pSec p{font-size:12.5px;line-height:1.7;color:#c6d3e1}
+  .mono{font-family:"Cascadia Code",Consolas,monospace;letter-spacing:.5px;color:#a9d5ff!important;font-size:13px!important}
+
+  .pTip{
+    margin:14px 18px 0;padding:10px 12px;border-radius:8px;font-size:12px;line-height:1.7;color:#ffd9a0;
+    background:rgba(242,204,96,.08);border:1px solid rgba(242,204,96,.22);
+  }
+  .pTip span{display:block;font-size:10px;color:#f2cc60;letter-spacing:1.2px;margin-bottom:4px;font-weight:600}
+  .pNext{
+    margin:16px 18px 0;padding-top:12px;border-top:1px dashed rgba(255,255,255,.09);
+    font-size:11px;line-height:1.7;color:var(--dim2);
+  }
+  .pNext b{color:#8ecbff;font-weight:600}
+
+  /* ---------- 顶栏右侧 / 视图切换 ---------- */
+  .hRight{display:flex;align-items:center;gap:12px}
+  .tabs{display:flex;gap:3px;padding:3px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+  .tab{
+    padding:6px 15px;border-radius:8px;font-size:12.5px;cursor:pointer;border:none;background:transparent;
+    color:#93a3b5;font-family:inherit;transition:.16s;white-space:nowrap;
+  }
+  .tab:hover{color:#fff}
+  .tab.on{background:linear-gradient(135deg,rgba(77,171,247,.28),rgba(177,151,252,.22));color:#e8f3ff;box-shadow:0 0 0 1px rgba(77,171,247,.45) inset}
+  .viewTable{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0}
+  .viewTopic{flex:1;display:none;gap:14px;min-height:0}
+  .viewTopic.on{display:flex}
+
+  /* ---------- 原子结构 / 电子式 ---------- */
+  .asWrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .asvg{flex:none;display:block;max-height:178px;width:auto}
+  .asMeta{font-size:12px;line-height:1.5;color:#c6d3e1;display:flex;flex-direction:column;gap:2px}
+  .asMeta i{font-style:normal;color:var(--dim2);font-size:11px;display:block;margin-top:6px}
+  .asMeta i:first-child{margin-top:0}
+  .asMeta b{font-family:"Cascadia Code",Consolas,monospace;color:#a9d5ff;font-weight:600;font-size:13.5px;letter-spacing:.5px}
+  .cfgLine{display:flex;flex-direction:column;gap:8px}
+  .cfgLine div{display:flex;gap:10px;align-items:baseline}
+  .cfgLine span{font-size:11px;color:var(--dim2);width:50px;flex:none}
+  .cfgLine b{font-family:"Cascadia Code",Consolas,monospace;font-weight:500;font-size:12.5px;color:#a9d5ff;letter-spacing:.4px;word-break:break-all;line-height:1.55}
+  .cfgLine b.s{color:#bccbdb}
+  .lwWrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  .lewis{display:grid;grid-template-columns:22px auto 22px;grid-template-rows:15px auto 15px;align-items:center;justify-items:center;width:max-content}
+  .lewis .slot{display:flex;gap:4px;align-items:center;justify-content:center;height:15px}
+  .lewis .slot i{width:5px;height:5px;border-radius:50%;background:var(--c);display:block}
+  .lewis .sym{grid-area:2/2;font-size:23px;font-weight:700;color:var(--c);padding:0 5px;line-height:1}
+  .lewis .s0{grid-area:1/2}.lewis .s1{grid-area:2/3}.lewis .s2{grid-area:3/2}.lewis .s3{grid-area:2/1}
+  .lwNote{font-size:11.5px;line-height:1.8;color:var(--dim);flex:1;min-width:130px}
+  .lwNote b{font-family:"Cascadia Code",Consolas,monospace;color:#a9d5ff;font-weight:600;font-size:12.5px}
+
+  /* ---------- 方程式 ---------- */
+  .arr{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;vertical-align:middle;margin:0 5px;line-height:1}
+  .arr i{font-style:normal;font-size:9px;color:#f2cc60;letter-spacing:.3px;margin-bottom:1px;white-space:nowrap;max-width:110px;text-align:center}
+  .arr b{font-weight:400;color:#8ecbff;font-size:13px}
+  .eq{font-family:"Cambria Math","Times New Roman",Consolas,serif;letter-spacing:.2px}
+  .rxl{list-style:none;display:flex;flex-direction:column;gap:8px}
+  .rxl li{padding:8px 10px;border-radius:8px;background:rgba(255,255,255,.03);border:1px solid var(--line)}
+  .rxl .eq{display:block;font-size:12.5px;color:#dfe9f4;line-height:1.95}
+  .rxl small{display:block;font-size:11px;color:var(--dim);line-height:1.6;margin-top:1px}
+  .goTopic{
+    width:100%;padding:10px;border-radius:9px;cursor:pointer;
+    background:linear-gradient(135deg,rgba(77,171,247,.16),rgba(177,151,252,.10));
+    border:1px solid rgba(77,171,247,.4);color:#cfe6ff;font-size:12.5px;font-family:inherit;transition:.16s;line-height:1.5;
+  }
+  .goTopic:hover{background:linear-gradient(135deg,rgba(77,171,247,.28),rgba(177,151,252,.18));color:#fff}
+  .tpBtns{display:flex;flex-direction:column;gap:8px;padding:14px 18px 0}
+
+  /* ---------- 专题视图 ---------- */
+  .tNav{width:190px;flex:none;display:flex;flex-direction:column;gap:6px;overflow-y:auto;padding-right:4px}
+  .tNav::-webkit-scrollbar{width:6px}
+  .tNav::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:4px}
+  .tNav h3{font-size:11px;color:var(--dim2);letter-spacing:1.6px;font-weight:600;padding:2px 4px 6px}
+  .tItem{
+    display:flex;align-items:center;gap:10px;padding:10px 11px;border-radius:10px;cursor:pointer;
+    background:rgba(255,255,255,.03);border:1px solid var(--line);transition:.16s;color:#c2cfdd;
+  }
+  .tItem:hover{background:rgba(255,255,255,.07);border-color:var(--line2)}
+  .tItem.on{background:linear-gradient(135deg,rgba(77,171,247,.2),rgba(177,151,252,.1));border-color:rgba(77,171,247,.55);color:#eaf4ff}
+  .tItem b{
+    width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:none;
+    background:rgba(0,0,0,.3);border:1px solid var(--c-bd);color:var(--c-fg);font-weight:700;font-size:11.5px;
+  }
+  .tItem .tn{font-size:13px;font-weight:600;line-height:1.3}
+  .tItem .ts{font-size:10.5px;color:var(--dim2);margin-top:2px}
+
+  .tBody{
+    flex:1;min-width:0;overflow-y:auto;border-radius:14px;padding:22px 26px 30px;
+    background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.012));
+    border:1px solid var(--line);
+  }
+  .tBody::-webkit-scrollbar{width:7px}
+  .tBody::-webkit-scrollbar-thumb{background:rgba(255,255,255,.13);border-radius:4px}
+  .tHead h2{font-size:21px;font-weight:700;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .tHead h2 small{font-size:11.5px;font-weight:500;color:#8ecbff;background:rgba(77,171,247,.12);border:1px solid rgba(77,171,247,.3);padding:2px 10px;border-radius:20px;letter-spacing:.3px}
+  .tHead p{font-size:13px;line-height:1.9;color:#b9c8d8;margin-top:10px;max-width:920px}
+  .tBlock{margin-top:26px}
+  .tBlock h3{
+    font-size:12.5px;font-weight:600;color:#a9d5ff;letter-spacing:.6px;margin-bottom:12px;
+    display:flex;align-items:center;gap:8px;
+  }
+  .tBlock h3::before{content:"";width:3px;height:13px;border-radius:2px;background:linear-gradient(180deg,#4dabf7,#b197fc)}
+  .tBlock h3 em{font-style:normal;font-size:11px;color:var(--dim2);font-weight:400;margin-left:2px}
+  .cmpWrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.12)}
+  table.cmp{width:100%;border-collapse:collapse;font-size:12.5px;min-width:560px}
+  .cmp th,.cmp td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:9px 13px;text-align:left;vertical-align:middle;line-height:1.65}
+  .cmp tr:last-child td,.cmp tr:last-child th{border-bottom:none}
+  .cmp th:last-child,.cmp td:last-child{border-right:none}
+  .cmp thead th{background:rgba(77,171,247,.10);color:#a9d5ff;font-weight:600;white-space:nowrap}
+  .cmp tbody th{color:#93a6b9;font-weight:500;background:rgba(255,255,255,.022);white-space:nowrap;width:1%}
+  .cmp tbody td{color:#c9d6e4}
+  .cmp tbody tr:hover td{background:rgba(255,255,255,.028)}
+  .rxList{display:flex;flex-direction:column;gap:8px}
+  .rxItem{padding:10px 14px;border-radius:9px;background:rgba(255,255,255,.028);border:1px solid var(--line);transition:.15s}
+  .rxItem:hover{background:rgba(255,255,255,.05);border-color:var(--line2)}
+  .rxItem .eq{display:block;font-size:13.5px;color:#e3edf8;line-height:1.95}
+  .rxItem small{display:block;font-size:11.5px;color:var(--dim);line-height:1.65;margin-top:3px}
+  .tips{display:flex;flex-direction:column;gap:8px;list-style:none}
+  .tips li{
+    position:relative;padding:10px 13px 10px 34px;font-size:12.5px;line-height:1.78;color:#cfdbe8;
+    background:rgba(242,204,96,.055);border:1px solid rgba(242,204,96,.16);border-radius:9px;
+  }
+  .tips li::before{
+    content:"!";position:absolute;left:12px;top:11px;width:15px;height:15px;border-radius:50%;
+    background:rgba(242,204,96,.2);color:#f2cc60;font-size:10px;font-weight:700;display:grid;place-items:center;line-height:1;
+  }
+
+  /* ---------- 实验探究 ---------- */
+  .expList{display:flex;flex-direction:column;gap:12px}
+  .expCard{display:flex;gap:16px;padding:14px;border-radius:12px;background:rgba(255,255,255,.028);border:1px solid var(--line);align-items:stretch}
+  .expCard:hover{border-color:var(--line2);background:rgba(255,255,255,.04)}
+  .expVis{flex:none}
+  .expBody{flex:1;min-width:0}
+  .expBody h4{font-size:14px;font-weight:600;color:#eaf3fb;display:flex;align-items:center;gap:8px;margin-bottom:9px;line-height:1.4}
+  .expBody h4 b{font-size:10.5px;font-weight:600;color:#0b0f16;background:linear-gradient(135deg,#8ecbff,#b197fc);padding:2px 7px;border-radius:5px;letter-spacing:.3px;white-space:nowrap}
+  .expRow{display:flex;gap:10px;margin-top:6px;font-size:12.5px;line-height:1.75;color:#c7d4e2}
+  .expRow>span{flex:none;width:34px;font-size:11px;color:#7f93a8;letter-spacing:1px;padding-top:2px}
+  .expRow p{flex:1;min-width:0}
+  .expPh{list-style:none;flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+  .expPh li{position:relative;padding-left:13px}
+  .expPh li::before{content:"";position:absolute;left:0;top:9px;width:4px;height:4px;border-radius:50%;background:#8ecbff}
+  .expPh em{font-style:normal;color:#ffd166;font-weight:600}
+  .expEq{margin-top:8px;padding:7px 11px;border-radius:8px;background:rgba(77,171,247,.07);border:1px solid rgba(77,171,247,.18);font-size:12.5px;color:#dfe9f4;line-height:1.9}
+
+  .vis{width:162px;height:134px;border-radius:11px;position:relative;overflow:hidden;
+    background:radial-gradient(circle at 50% 30%,rgba(77,171,247,.12),rgba(0,0,0,.32));
+    border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 6px 7px}
+  .visCap{margin-top:auto;padding-top:4px;text-align:center;font-size:9.5px;color:#8fa3b8;letter-spacing:.2px;line-height:1.3}
+
+  /* 烧杯 */
+  .beaker{width:84px;height:72px;border:1.6px solid rgba(190,215,240,.45);border-top:none;border-radius:0 0 9px 9px;position:relative;overflow:hidden;margin-bottom:14px}
+  .water{position:absolute;left:0;right:0;bottom:0;height:64%;background:linear-gradient(180deg,rgba(77,171,247,.20),rgba(77,171,247,.42))}
+  .water.red::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(255,80,110,.62),rgba(255,80,110,.16) 55%,transparent 78%);opacity:0;animation:redden 3.4s ease-in-out infinite}
+  .ball{position:absolute;top:22px;left:14px;width:9px;height:9px;border-radius:50%;background:#f2f7fc;box-shadow:0 0 10px 3px rgba(255,225,120,.8);animation:swim 3.4s ease-in-out infinite}
+  .ball.fast{animation-duration:1.3s}
+  @keyframes swim{0%{transform:translate(0,0)}25%{transform:translate(24px,-1px)}50%{transform:translate(44px,0)}75%{transform:translate(22px,1px)}100%{transform:translate(0,0)}}
+  @keyframes redden{0%,12%{opacity:0}40%,82%{opacity:1}100%{opacity:0}}
+
+  /* 火焰 */
+  .flame{position:relative;width:24px;height:34px}
+  .flame i{position:absolute;bottom:0;left:50%;width:15px;height:26px;margin-left:-7.5px;border-radius:50% 50% 46% 46%/62% 62% 38% 38%;
+    background:radial-gradient(circle at 50% 68%,#fff8d0,#ffd24a 55%,rgba(255,150,0,.05));animation:flick .45s ease-in-out infinite alternate;transform-origin:50% 100%}
+  .flame i:nth-child(2){height:19px;left:34%;margin-left:-6px;animation-delay:.12s;opacity:.9}
+  .flame i:nth-child(3){height:16px;left:66%;margin-left:-6px;animation-delay:.24s;opacity:.85}
+  @keyframes flick{from{transform:scaleY(.88) scaleX(1.03);opacity:.85}to{transform:scaleY(1.14) scaleX(.9);opacity:1}}
+  .flame.p i{background:radial-gradient(circle at 50% 68%,#f3e8ff,#c084fc 55%,rgba(139,92,246,.05))}
+  .flame.v i{background:radial-gradient(circle at 50% 68%,#f5ecff,#b98cff 55%,rgba(139,92,246,.05))}
+  .flame.w i{background:radial-gradient(circle at 50% 68%,#ffffff,#e8f2ff 55%,rgba(200,220,255,.04))}
+  .absF{position:absolute;top:14px;right:26px}
+
+  .burnWrap{display:flex;flex-direction:column;align-items:center;margin-bottom:14px}
+  .crucible{width:54px;height:15px;border-radius:0 0 9px 9px;background:linear-gradient(180deg,#8a95a3,#4d5764);border:1px solid rgba(255,255,255,.18);position:relative}
+  .crucible::after{content:"";position:absolute;left:9px;right:9px;top:-4px;height:7px;border-radius:50%;background:#ffe066;box-shadow:0 0 8px rgba(255,224,102,.8)}
+
+  /* 集气瓶 */
+  .jar{width:62px;height:70px;border:1.6px solid rgba(190,215,240,.4);border-radius:7px 7px 10px 10px;position:relative;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;margin-bottom:14px;background:rgba(160,220,160,.10)}
+  .mist{position:absolute;top:4px;left:50%;width:46px;height:24px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.55),transparent 70%);transform:translateX(-50%);animation:mist 2.2s ease-in-out infinite}
+  @keyframes mist{0%,100%{opacity:.15;transform:translateX(-50%) scale(.8)}50%{opacity:.8;transform:translateX(-50%) scale(1.12)}}
+
+  /* 试管组 */
+  .tubes{display:flex;gap:14px;align-items:flex-end;margin-bottom:14px}
+  .tcol{display:flex;flex-direction:column;align-items:center;gap:4px}
+  .tcol b{font-size:10px;color:#9fb2c6;font-weight:600}
+  .tube{width:24px;height:58px;border:1.5px solid rgba(190,215,240,.4);border-top:none;border-radius:0 0 8px 8px;position:relative;overflow:hidden}
+  .tube .liq{position:absolute;left:0;right:0;bottom:0;height:66%;background:var(--c1,rgba(77,171,247,.38))}
+  .tube .liq.red2{background:linear-gradient(180deg,rgba(255,90,120,.35),rgba(255,60,100,.62))}
+  .tube .liq.pale{background:rgba(220,235,250,.22)}
+  .tube .liq.chg.orange{animation:toOrange 3.6s ease-in-out infinite}
+  .tube .liq.chg.purple{animation:toPurple 3.6s ease-in-out infinite}
+  @keyframes toOrange{0%,18%{background:rgba(190,220,255,.22)}62%,100%{background:rgba(230,140,60,.82)}}
+  @keyframes toPurple{0%,18%{background:rgba(190,220,255,.22)}62%,100%{background:rgba(150,70,190,.82)}}
+  .bub i{position:absolute;bottom:4px;width:4px;height:4px;border-radius:50%;background:rgba(255,255,255,.85);animation:rise 1.8s linear infinite;opacity:0}
+  .bub i:nth-child(1){left:3px}
+  .bub i:nth-child(2){left:7px;animation-delay:.5s}
+  .bub i:nth-child(3){left:12px;animation-delay:.9s}
+  .bub i:nth-child(4){left:15px;animation-delay:1.3s}
+  .bub.fast i{animation-duration:.9s}
+  .bub.mid i{animation-duration:1.5s}
+  .bub.slow i{animation-duration:2.6s}
+  @keyframes rise{0%{transform:translateY(0);opacity:0}15%{opacity:.9}100%{transform:translateY(-44px);opacity:0}}
+  .ppt{position:absolute;left:0;right:0;bottom:0;height:30%;background:rgba(255,255,255,.55);filter:blur(.4px)}
+  .ppt.dissolve{animation:dissolve 4s ease-in-out infinite}
+  @keyframes dissolve{0%,35%{height:30%;opacity:.85}72%,100%{height:0;opacity:0}}
+
+  /* 色块 / 布条 */
+  .swatches{display:flex;gap:16px;margin-bottom:14px}
+  .sw{display:flex;flex-direction:column;align-items:center;gap:5px}
+  .sw i{width:26px;height:26px;border-radius:7px;display:block;box-shadow:0 0 14px rgba(255,255,255,.08)}
+  .sw b{font-size:10px;color:#9fb2c6;font-weight:600}
+  .flRow{display:flex;gap:26px;margin-bottom:14px}
+  .flItem{display:flex;flex-direction:column;align-items:center;gap:5px}
+  .flItem b{font-size:10px;color:#9fb2c6;font-weight:600}
+  .strips{display:flex;gap:22px;margin-bottom:14px}
+  .strip{width:30px;height:62px;border-radius:4px;position:relative;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px}
+  .strip span{font-size:9px;color:rgba(255,255,255,.78)}
+  .strip.dry{background:repeating-linear-gradient(45deg,#e0556e,#e0556e 6px,#c93f58 6px,#c93f58 12px)}
+  .strip.wet{background-color:#e0556e;animation:bleach 3.4s ease-in-out infinite}
+  @keyframes bleach{0%,20%{background-color:#e0556e}70%,100%{background-color:#f2f6fa}}
+
+  @media (max-width:900px){
+    .expCard{flex-direction:column}
+    .expVis{display:flex;justify-content:center}
+  }
+
+  /* ---------- tooltip ---------- */
+  #tip{
+    position:fixed;pointer-events:none;z-index:99;opacity:0;transition:opacity .12s;
+    background:rgba(13,19,28,.96);border:1px solid var(--line2);border-radius:8px;
+    padding:7px 10px;font-size:11.5px;color:#cfdaea;white-space:nowrap;
+    box-shadow:0 10px 28px rgba(0,0,0,.6);
+  }
+  #tip b{color:#fff;font-size:13px;margin-left:5px}
+
+  @media (max-width:1180px){
+    aside{width:286px}
+    .app{padding:12px 12px 10px}
+  }
+  @media (max-width:980px){
+    body{overflow:auto}
+    .app{height:auto;min-height:100vh}
+    main{flex-direction:column}
+    aside{width:100%;height:auto;max-height:none}
+    .scrollX{overflow-x:auto}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header>
+    <div class="brand">
+      <div class="logo">Pt</div>
+      <h1>化学元素周期表<span>高中版 · 点方格看性质 · 重点专题突破</span></h1>
+    </div>
+    <div class="hRight">
+      <div class="tabs">
+        <button class="tab on" data-view="table">元素周期表</button>
+        <button class="tab" data-view="topic">重点突破</button>
+      </div>
+      <div class="searchBox">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4">
+          <circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>
+        </svg>
+        <input id="search" type="text" placeholder="搜索：符号 / 名称 / 序号">
+      </div>
+    </div>
+  </header>
+
+  <div class="viewTable" id="viewTable">
+    <div class="filterBar">
+      <div class="fRow" id="rowPeriod">
+        <span class="fLabel">周期</span>
+        <div class="chip on" data-f="all">全部元素</div>
+      </div>
+      <div class="fRow" id="rowGroup">
+        <span class="fLabel">族</span>
+      </div>
+    </div>
+
+    <div class="trend" id="trend"></div>
+
+    <main>
+      <section class="tableArea">
+        <div class="scrollX" id="scrollX">
+          <div class="grid" id="grid"></div>
+        </div>
+        <div class="legend" id="legend"></div>
+      </section>
+
+      <aside class="side">
+        <div class="glist" id="glist"></div>
+        <div id="panel"></div>
+      </aside>
+    </main>
+  </div>
+
+  <div class="viewTopic" id="viewTopic">
+    <nav class="tNav" id="tNav"></nav>
+    <section class="tBody" id="tBody"></section>
+  </div>
+</div>
+
+<div id="tip"></div>
+
+<script>
+/* =========================================================
+   元素数据
+   c: 类别  p: 周期  g: 族(1-18, 0 表示镧系/锕系)
+   pr: 主要性质（| 分隔）  u: 用途/存在  t: 考点提示
+   ========================================================= */
+const DATA = [
+{z:1,s:"H",n:"氢",en:"Hydrogen",m:"1.008",p:1,g:1,c:"nonmetal",st:"气",cfg:"1s¹",v:"+1、−1",pr:"无色无味、密度最小的气体，难溶于水|可燃，燃烧产生淡蓝色火焰，产物只有水|能与非金属(O₂、Cl₂)化合，也能被活泼金属还原成 H⁻|同周期中原子半径最小",u:"液氢作火箭燃料；氢氧燃料电池；合成氨、制盐酸",t:"H 排在第ⅠA族，却常表现非金属性——它是非金属，不是碱金属"},
+{z:2,s:"He",n:"氦",en:"Helium",m:"4.003",p:1,g:18,c:"noble",st:"气",cfg:"1s²",v:"0",pr:"无色无味，最难液化的气体|最外层只有 2 个电子，已达稳定结构，化学性质极不活泼|放电时发出粉红色光",u:"气球、飞艇填充气；低温超导冷却剂",t:"He 是 2 电子稳定结构，不是 8 电子——稀有气体中唯一的例外"},
+{z:3,s:"Li",n:"锂",en:"Lithium",m:"6.94",p:2,g:1,c:"alkali",st:"固",cfg:"[He]2s¹",v:"+1",pr:"银白色软金属，密度 0.53 g/cm³，比水还小|在 O₂ 中燃烧只生成 Li₂O，不生成过氧化物|与水反应生成 LiOH 和 H₂，比钠平缓|焰色反应呈紫红色",u:"锂离子电池；锂铝合金；核聚变原料",t:"碱金属里密度最小、熔点最高的一个（密度比煤油还小，需封存在石蜡中）"},
+{z:4,s:"Be",n:"铍",en:"Beryllium",m:"9.012",p:2,g:2,c:"alkaline",st:"固",cfg:"[He]2s²",v:"+2",pr:"灰白色轻金属，硬度大；铍和氧化铍都有毒|与酸反应放出 H₂，也能溶于强碱溶液|BeO、Be(OH)₂ 都是两性",u:"铍铜合金（不产生火花）；X 射线窗",t:"Be 与 Al 性质最相似，这就是“对角线规则”"},
+{z:5,s:"B",n:"硼",en:"Boron",m:"10.81",p:2,g:13,c:"metalloid",st:"固",cfg:"[He]2s²2p¹",v:"+3",pr:"棕黑色或灰色固体，硬度很大，熔点很高|常温下很稳定，不与水、酸反应|能被热的浓硫酸、浓硝酸氧化|硼酸是弱酸，不是强酸",u:"硼硅玻璃；陶瓷；硼肥；中子吸收剂",t:"非金属单质里少见的“不与酸反应”型，别和 Si 记混"},
+{z:6,s:"C",n:"碳",en:"Carbon",m:"12.01",p:2,g:14,c:"nonmetal",st:"固",cfg:"[He]2s²2p²",v:"+4、+2、−4",pr:"有金刚石、石墨、C₆₀ 等同素异形体，性质差异极大|常温很稳定，高温下能还原金属氧化物|在 O₂ 中充分燃烧生成 CO₂，不充分燃烧生成 CO|石墨能导电，金刚石最硬",u:"金刚石刀具；石墨电极；冶炼金属；活性炭吸附",t:"同种元素组成的不同单质互为同素异形体，物理性质差别很大"},
+{z:7,s:"N",n:"氮",en:"Nitrogen",m:"14.01",p:2,g:15,c:"nonmetal",st:"气",cfg:"[He]2s²2p³",v:"+5、+3、−3",pr:"无色无味、难溶于水的气体，约占空气体积的 78%|N≡N 键极稳定，常温下几乎不与任何物质反应|高温或放电时与 O₂ 反应生成 NO|与 H₂ 在高温高压催化剂条件下合成 NH₃",u:"合成氨；食品包装保护气；液氮冷冻",t:"氮的固定分自然固氮（闪电）和人工固氮（合成氨）"},
+{z:8,s:"O",n:"氧",en:"Oxygen",m:"16.00",p:2,g:16,c:"nonmetal",st:"气",cfg:"[He]2s²2p⁴",v:"−2",pr:"无色无味气体，液氧是淡蓝色|化学性质活泼，能与大多数金属、非金属直接化合|支持燃烧和呼吸，但本身不能燃烧|与 H₂ 点燃生成水，火焰淡蓝色",u:"医疗供氧；炼钢；火箭助燃剂",t:"O₂ 与 O₃ 互为同素异形体，O₃ 的氧化性更强"},
+{z:9,s:"F",n:"氟",en:"Fluorine",m:"19.00",p:2,g:17,c:"halogen",st:"气",cfg:"[He]2s²2p⁵",v:"−1",pr:"淡黄绿色、有强烈刺激性气味的气体，剧毒|非金属性最强的元素，几乎能与所有元素化合|与水剧烈反应放出 O₂：2F₂+2H₂O=4HF+O₂",u:"制氟化物；含氟牙膏；制冷剂（氟利昂已被限制）",t:"F 没有正价，只有 −1 价，是“非金属性的天花板”"},
+{z:10,s:"Ne",n:"氖",en:"Neon",m:"20.18",p:2,g:18,c:"noble",st:"气",cfg:"[He]2s²2p⁶",v:"0",pr:"无色无味气体，化学性质极不活泼|通电时发出橙红色光",u:"霓虹灯；氦氖激光器",t:"稀有气体“不活泼”的根源：最外层已达 8 电子稳定结构"},
+{z:11,s:"Na",n:"钠",en:"Sodium",m:"22.99",p:3,g:1,c:"alkali",st:"固",cfg:"[Ne]3s¹",v:"+1",pr:"银白色软金属，密度小于水，熔点低，可用小刀切开|常温下与 O₂ 生成 Na₂O，点燃时生成 Na₂O₂|与水剧烈反应：浮、熔、游、响、红|焰色反应呈黄色|保存在煤油中",u:"制 Na₂O₂；钠光灯；核反应堆导热剂",t:"钠露置在空气中，最终产物是 Na₂CO₃（不是 NaOH）"},
+{z:12,s:"Mg",n:"镁",en:"Magnesium",m:"24.31",p:3,g:2,c:"alkaline",st:"固",cfg:"[Ne]3s²",v:"+2",pr:"银白色软金属，密度小|在空气中燃烧发出耀眼白光，生成白色 MgO|能与热水缓慢反应，也能在 CO₂ 中燃烧|与酸反应较快，放出 H₂",u:"烟花、照明弹；镁铝合金；金属热还原剂",t:"Mg 能在 CO₂ 中燃烧，说明 Mg 的还原性强于 C"},
+{z:13,s:"Al",n:"铝",en:"Aluminium",m:"26.98",p:3,g:13,c:"post",st:"固",cfg:"[Ne]3s²3p¹",v:"+3",pr:"银白色轻金属，表面生成致密氧化膜，耐腐蚀|既能与盐酸等酸反应，又能与 NaOH 溶液反应，表现两性|常温下遇浓硫酸、浓硝酸钝化|能与 Fe₂O₃ 发生铝热反应",u:"门窗、电缆；铝热焊接钢轨；易拉罐",t:"Al₂O₃、Al(OH)₃ 都是两性，既能溶于强酸又能溶于强碱"},
+{z:14,s:"Si",n:"硅",en:"Silicon",m:"28.09",p:3,g:14,c:"metalloid",st:"固",cfg:"[Ne]3s²3p²",v:"+4",pr:"灰黑色、有金属光泽的晶体，硬而脆，是良好的半导体|常温下很稳定，只与 F₂、HF、强碱反应|高温下与 O₂ 反应生成 SiO₂|SiO₂ 能与 HF、NaOH 反应",u:"芯片、光伏电池；玻璃、水泥、陶瓷",t:"Si 是无机非金属材料的主角，但硬度不如金刚石"},
+{z:15,s:"P",n:"磷",en:"Phosphorus",m:"30.97",p:3,g:15,c:"nonmetal",st:"固",cfg:"[Ne]3s²3p³",v:"+5、+3、−3",pr:"白磷剧毒、易自燃，保存在水中；红磷稳定|在 O₂ 中燃烧产生大量白烟，生成 P₂O₅|在 Cl₂ 中燃烧生成 PCl₃ 或 PCl₅，现象是白色烟雾|白磷、红磷互为同素异形体",u:"磷肥；火柴；燃烧弹",t:"白磷分子是 P₄，正四面体结构，键角 60°"},
+{z:16,s:"S",n:"硫",en:"Sulfur",m:"32.06",p:3,g:16,c:"nonmetal",st:"固",cfg:"[Ne]3s²3p⁴",v:"−2、+4、+6",pr:"淡黄色固体，不溶于水，微溶于酒精，易溶于 CS₂|在 O₂ 中燃烧发出蓝紫色火焰，生成 SO₂|与金属加热直接化合生成金属硫化物（如 FeS）|能被浓硫酸、浓硝酸氧化",u:"制硫酸；橡胶硫化；火药",t:"单质硫中硫显 0 价，既能被氧化又能被还原"},
+{z:17,s:"Cl",n:"氯",en:"Chlorine",m:"35.45",p:3,g:17,c:"halogen",st:"气",cfg:"[Ne]3s²3p⁵",v:"−1、+1、+5、+7",pr:"黄绿色、有刺激性气味的气体，有毒|氧化性强，能与大多数金属、非金属直接化合|与水反应：Cl₂+H₂O=HCl+HClO|与碱反应可制漂白液、漂白粉",u:"自来水消毒；制盐酸；制漂白剂",t:"干燥的 Cl₂ 没有漂白性，真正起漂白作用的是 HClO"},
+{z:18,s:"Ar",n:"氩",en:"Argon",m:"39.95",p:3,g:18,c:"noble",st:"气",cfg:"[Ne]3s²3p⁶",v:"0",pr:"无色无味，化学性质极不活泼|空气中含量最多的稀有气体（约 0.93%）|通电发出蓝紫色光",u:"焊接保护气；灯泡填充气；不锈钢冶炼保护气",t:"最外层 8 电子稳定结构，是稀有气体的共同特征"},
+{z:19,s:"K",n:"钾",en:"Potassium",m:"39.10",p:4,g:1,c:"alkali",st:"固",cfg:"[Ar]4s¹",v:"+1",pr:"银白色软金属，比钠更活泼，熔点更低|与水反应剧烈，常引起燃烧甚至爆炸|焰色反应呈紫色，需透过蓝色钴玻璃观察|在空气中迅速被氧化，保存在煤油中",u:"钾肥；钾钠合金作导热剂",t:"碱金属从上到下：金属性增强、熔点降低、密度总体增大（K 例外）"},
+{z:20,s:"Ca",n:"钙",en:"Calcium",m:"40.08",p:4,g:2,c:"alkaline",st:"固",cfg:"[Ar]4s²",v:"+2",pr:"银白色金属，较活泼|与水反应生成 Ca(OH)₂ 和 H₂，比钠平缓|焰色反应呈砖红色|Ca(OH)₂ 微溶，其澄清溶液就是石灰水",u:"建筑材料；炼钢脱氧剂；补钙剂",t:"Ca(OH)₂ 的溶解度随温度升高而减小，这是它的特殊之处"},
+{z:21,s:"Sc",n:"钪",en:"Scandium",m:"44.96",p:4,g:3,c:"transition",st:"固",cfg:"[Ar]3d¹4s²",v:"+3",pr:"银白色轻金属，性质与铝相似|在空气中较稳定，能溶于酸|化合物中几乎只有 +3 价",u:"铝合金添加剂；高强度放电灯",t:"过渡金属的开端，常显 +3 价"},
+{z:22,s:"Ti",n:"钛",en:"Titanium",m:"47.87",p:4,g:4,c:"transition",st:"固",cfg:"[Ar]3d²4s²",v:"+4、+3",pr:"银白色，密度小、强度大、耐腐蚀，被称为“太空金属”|常温下不与稀酸、碱反应，但能溶于 HF 和浓盐酸|高温下能与 O₂、N₂ 反应|TiO₂ 是优质白色颜料（钛白）",u:"飞机、潜艇；人工关节；钛白粉",t:"Ti 活动性排在 H 之前，却因表面钝化而“耐腐蚀”，重点理解钝化"},
+{z:23,s:"V",n:"钒",en:"Vanadium",m:"50.94",p:4,g:5,c:"transition",st:"固",cfg:"[Ar]3d³4s²",v:"+5、+4",pr:"银白色，硬而脆，耐腐蚀|有多种价态，不同价态溶液颜色不同|V₂O₅ 是接触法制硫酸的催化剂",u:"催化剂；钒钢（强度高）；液流电池",t:"V₂O₅ 催化 SO₂ 氧化是工业制硫酸的关键一步"},
+{z:24,s:"Cr",n:"铬",en:"Chromium",m:"52.00",p:4,g:6,c:"transition",st:"固",cfg:"[Ar]3d⁵4s¹",v:"+3、+6",pr:"银白色，硬度最大的金属，耐腐蚀（可镀铬）|常温下对酸、碱都较稳定|+6 价铬（CrO₄²⁻ 黄色、Cr₂O₇²⁻ 橙色）有强氧化性且有毒",u:"不锈钢（含 Cr 约 18%）；电镀；颜料",t:"铬是“硬度之王”；Cr₂O₇²⁻ 在酸性条件下是强氧化剂，被还原成绿色的 Cr³⁺"},
+{z:25,s:"Mn",n:"锰",en:"Manganese",m:"54.94",p:4,g:7,c:"transition",st:"固",cfg:"[Ar]3d⁵4s²",v:"+7、+4、+2",pr:"银白色，硬而脆|常见价态 +2（近无色）、+4（MnO₂ 黑色）、+7（KMnO₄ 紫红色）|KMnO₄ 是强氧化剂，酸性条件下被还原为 Mn²⁺",u:"锰钢（耐磨）；干电池；KMnO₄ 消毒",t:"KMnO₄ 滴定终点：紫红色刚好褪去，且半分钟不恢复"},
+{z:26,s:"Fe",n:"铁",en:"Iron",m:"55.85",p:4,g:8,c:"transition",st:"固",cfg:"[Ar]3d⁶4s²",v:"+2、+3",pr:"银白色有金属光泽，能被磁铁吸引|与盐酸、稀硫酸反应生成 Fe²⁺ 和 H₂|在 Cl₂ 中燃烧生成 FeCl₃（不是 FeCl₂）|高温下与水蒸气反应生成 Fe₃O₄ 和 H₂|潮湿空气中易生锈",u:"钢铁；磁铁；FeCl₃ 腐蚀铜制电路板",t:"遇弱氧化剂（H⁺、S、I₂、Cu²⁺）生成 +2 价；遇强氧化剂（Cl₂、HNO₃）生成 +3 价"},
+{z:27,s:"Co",n:"钴",en:"Cobalt",m:"58.93",p:4,g:9,c:"transition",st:"固",cfg:"[Ar]3d⁷4s²",v:"+2、+3",pr:"银白带淡粉色，硬而耐腐蚀|常见 +2、+3 价|钴玻璃呈深蓝色——观察钾的焰色就要用它",u:"锂电池正极材料；硬质合金；蓝色颜料",t:"“透过蓝色钴玻璃看钾的紫色焰色”，那个玻璃就是钴玻璃"},
+{z:28,s:"Ni",n:"镍",en:"Nickel",m:"58.69",p:4,g:10,c:"transition",st:"固",cfg:"[Ar]3d⁸4s²",v:"+2",pr:"银白色，耐腐蚀，有磁性|常见 +2 价|与盐酸、硫酸反应缓慢放出 H₂",u:"不锈钢；镍氢电池；电镀",t:"镍是“不锈钢三兄弟”（Fe、Cr、Ni）之一"},
+{z:29,s:"Cu",n:"铜",en:"Copper",m:"63.55",p:4,g:11,c:"transition",st:"固",cfg:"[Ar]3d¹⁰4s¹",v:"+2、+1",pr:"紫红色，导电、导热性仅次于银|不与盐酸、稀硫酸等非氧化性酸反应|与浓硫酸（加热）、硝酸反应|在空气中加热生成黑色 CuO，潮湿空气中生成铜绿|Cu²⁺ 溶液呈蓝色",u:"电线电缆；铜合金；印刷电路板",t:"Cu 与浓硫酸需加热；Cu 与稀硝酸生成 NO，与浓硝酸生成 NO₂"},
+{z:30,s:"Zn",n:"锌",en:"Zinc",m:"65.38",p:4,g:12,c:"transition",st:"固",cfg:"[Ar]3d¹⁰4s²",v:"+2",pr:"青白色金属，比铁活泼|与稀酸反应放出 H₂；与 NaOH 溶液也能反应放出 H₂|表面能形成碱式碳酸锌保护膜|是两性金属",u:"干电池负极；镀锌（白铁皮）；实验室制 H₂",t:"Zn 与 Al 一样是两性金属，都能溶于强碱溶液"},
+{z:31,s:"Ga",n:"镓",en:"Gallium",m:"69.72",p:4,g:13,c:"post",st:"固",cfg:"[Ar]3d¹⁰4s²4p¹",v:"+3",pr:"银白色金属，熔点只有 29.8℃，放在手心就能熔化|性质与铝相似，也表现两性|在空气中较稳定",u:"氮化镓半导体、LED；替代汞的温度计",t:"熔点低是镓最著名的特点，但它不是液态金属（常温是固体）"},
+{z:32,s:"Ge",n:"锗",en:"Germanium",m:"72.63",p:4,g:14,c:"metalloid",st:"固",cfg:"[Ar]3d¹⁰4s²4p²",v:"+4",pr:"灰白色脆性类金属，是半导体|常温下稳定，不与稀酸、碱反应|高温下能被氧化",u:"半导体器件；红外光学材料；光纤",t:"第一代半导体材料，后来被硅取代"},
+{z:33,s:"As",n:"砷",en:"Arsenic",m:"74.92",p:4,g:15,c:"metalloid",st:"固",cfg:"[Ar]3d¹⁰4s²4p³",v:"+3、+5",pr:"灰黑色类金属，有毒；As₂O₃ 俗称砒霜|常见 +3、+5 价|氢化物 AsH₃ 极毒",u:"半导体材料（砷化镓）；农药（已限制）",t:"“类金属”介于金属与非金属之间，半导体性质是重要特征"},
+{z:34,s:"Se",n:"硒",en:"Selenium",m:"78.97",p:4,g:16,c:"nonmetal",st:"固",cfg:"[Ar]3d¹⁰4s²4p⁴",v:"−2、+4、+6",pr:"灰色或红色固体，有毒|是人体必需的微量元素|与硫性质相似，能形成 H₂Se",u:"光敏材料（复印机）；玻璃脱色；补硒",t:"与 S 同族，性质相似但非金属性更弱"},
+{z:35,s:"Br",n:"溴",en:"Bromine",m:"79.90",p:4,g:17,c:"halogen",st:"液",cfg:"[Ar]3d¹⁰4s²4p⁵",v:"−1、+5",pr:"深红棕色液体，易挥发，有强烈刺激性气味|氧化性比 Cl₂ 弱、比 I₂ 强|能把 I⁻ 氧化成 I₂|保存在棕色瓶中并加水封（液溴有毒、易挥发）",u:"制溴化物；感光材料；阻燃剂",t:"氧化性顺序 F₂ > Cl₂ > Br₂ > I₂，这是卤素的核心考点"},
+{z:36,s:"Kr",n:"氪",en:"Krypton",m:"83.80",p:4,g:18,c:"noble",st:"气",cfg:"[Ar]3d¹⁰4s²4p⁶",v:"0",pr:"无色无味，化学性质极不活泼|通电发出黄绿色光",u:"高性能灯泡；激光器",t:"稀有气体通常不与物质反应，但 Xe、Kr 在一定条件下可成键"},
+{z:37,s:"Rb",n:"铷",en:"Rubidium",m:"85.47",p:5,g:1,c:"alkali",st:"固",cfg:"[Kr]5s¹",v:"+1",pr:"银白色软金属，极活泼|遇水剧烈反应，甚至爆炸|在空气中会自燃",u:"特种玻璃；原子钟；光电管",t:"碱金属活泼性：Li < Na < K < Rb < Cs，越往下越剧烈"},
+{z:38,s:"Sr",n:"锶",en:"Strontium",m:"87.62",p:5,g:2,c:"alkaline",st:"固",cfg:"[Kr]5s²",v:"+2",pr:"银白色金属，较活泼|焰色反应呈洋红色|与水反应生成 Sr(OH)₂ 和 H₂",u:"烟花（红色）；锶铁氧体磁铁",t:"焰色反应记忆：Na 黄、K 紫（透过钴玻璃）、Ca 砖红、Sr 洋红、Ba 黄绿"},
+{z:39,s:"Y",n:"钇",en:"Yttrium",m:"88.91",p:5,g:3,c:"transition",st:"固",cfg:"[Kr]4d¹5s²",v:"+3",pr:"灰黑色金属，属于稀土元素|常见 +3 价|在空气中较稳定",u:"荧光粉（红色）；超导材料；激光晶体",t:"稀土元素包括镧系 15 种加上钪、钇，共 17 种"},
+{z:40,s:"Zr",n:"锆",en:"Zirconium",m:"91.22",p:5,g:4,c:"transition",st:"固",cfg:"[Kr]4d²5s²",v:"+4",pr:"银白色，耐腐蚀，熔点高|几乎不溶于各种酸（除 HF）|中子吸收截面小",u:"核反应堆燃料包壳；化工耐蚀设备",t:"“耐腐蚀”的极端代表，与 Ti 同族"},
+{z:41,s:"Nb",n:"铌",en:"Niobium",m:"92.91",p:5,g:5,c:"transition",st:"固",cfg:"[Kr]4d⁴5s¹",v:"+5",pr:"灰白色，熔点高，耐腐蚀|常见 +5 价|与钽性质相似",u:"超导材料（NbTi）；高温合金",t:"超导磁体（如核磁共振仪）常用铌钛合金"},
+{z:42,s:"Mo",n:"钼",en:"Molybdenum",m:"95.95",p:5,g:6,c:"transition",st:"固",cfg:"[Kr]4d⁵5s¹",v:"+6",pr:"银白色，熔点很高，硬度大|常见 +6 价|高温下仍保持高强度",u:"钼丝（高温电炉）；高温合金；催化剂",t:"与 Cr、W 同族，都是“难熔金属”"},
+{z:43,s:"Tc",n:"锝",en:"Technetium",m:"98",p:5,g:7,c:"transition",st:"固",cfg:"[Kr]4d⁵5s²",v:"+7",pr:"银灰色，具有放射性|第一个用人工方法合成的元素|常见 +7 价",u:"⁹⁹ᵐTc 用于医学显影（骨扫描）",t:"“人工合成元素”的开端，填补了周期表的空格"},
+{z:44,s:"Ru",n:"钌",en:"Ruthenium",m:"101.1",p:5,g:8,c:"transition",st:"固",cfg:"[Kr]4d⁷5s¹",v:"+3、+4",pr:"银白色硬金属，耐腐蚀|常见 +3、+4 价|属于铂系元素",u:"催化剂；电子触点；耐磨合金",t:"铂系元素（Ru、Rh、Pd、Os、Ir、Pt）都化学性质稳定"},
+{z:45,s:"Rh",n:"铑",en:"Rhodium",m:"102.9",p:5,g:9,c:"transition",st:"固",cfg:"[Kr]4d⁸5s¹",v:"+3",pr:"银白色，反光性好，极耐腐蚀|常见 +3 价",u:"汽车尾气三元催化剂；首饰镀层",t:"价格比黄金还贵，用于尾气净化"},
+{z:46,s:"Pd",n:"钯",en:"Palladium",m:"106.4",p:5,g:10,c:"transition",st:"固",cfg:"[Kr]4d¹⁰",v:"+2、+4",pr:"银白色，能大量吸收氢气（约自身体积的 900 倍）|常见 +2 价|有良好催化作用",u:"储氢材料；催化剂；首饰",t:"钯吸氢是物理吸附与化学结合的典型例子"},
+{z:47,s:"Ag",n:"银",en:"Silver",m:"107.9",p:5,g:11,c:"transition",st:"固",cfg:"[Kr]4d¹⁰5s¹",v:"+1",pr:"银白色，导电、导热性最好的金属|化学性质稳定，不与稀盐酸、稀硫酸反应|遇含硫物质（如 H₂S）变黑生成 Ag₂S",u:"首饰；电子元件；镜子；感光材料",t:"导电性 Ag > Cu > Au；银器变黑是化学变化不是物理变化"},
+{z:48,s:"Cd",n:"镉",en:"Cadmium",m:"112.4",p:5,g:12,c:"transition",st:"固",cfg:"[Kr]4d¹⁰5s²",v:"+2",pr:"银白色，有毒重金属|常见 +2 价|镉污染会导致“痛痛病”",u:"镍镉电池；颜料；电镀",t:"重金属污染的代表，与汞、铅并列"},
+{z:49,s:"In",n:"铟",en:"Indium",m:"114.8",p:5,g:13,c:"post",st:"固",cfg:"[Kr]4d¹⁰5s²5p¹",v:"+3",pr:"银白色软金属，延展性极好|常见 +3 价|In₂O₃ 薄膜透明又导电",u:"触摸屏（ITO 导电膜）；低熔点焊料",t:"ITO 就是氧化铟锡，手机屏幕离不开它"},
+{z:50,s:"Sn",n:"锡",en:"Tin",m:"118.7",p:5,g:14,c:"post",st:"固",cfg:"[Kr]4d¹⁰5s²5p²",v:"+2、+4",pr:"银白色软金属，低温下会“锡疫”碎裂成粉末|常见 +2、+4 价|与稀酸反应缓慢，也能与强碱反应",u:"焊锡；马口铁（镀锡铁）；青铜",t:"马口铁是铁上镀锡，镀锡是为防腐蚀"},
+{z:51,s:"Sb",n:"锑",en:"Antimony",m:"121.8",p:5,g:15,c:"metalloid",st:"固",cfg:"[Kr]4d¹⁰5s²5p³",v:"+3、+5",pr:"银白色脆性类金属，有毒|常见 +3、+5 价|与铋形成低熔点合金",u:"铅锑合金（铅蓄电池板栅）；阻燃剂",t:"类金属的脆性明显，不能拉成丝"},
+{z:52,s:"Te",n:"碲",en:"Tellurium",m:"127.6",p:5,g:16,c:"metalloid",st:"固",cfg:"[Kr]4d¹⁰5s²5p⁴",v:"+4、+6",pr:"银白色类金属，有毒|具有半导体性质|与硒性质相似",u:"合金添加剂；热电材料；太阳能电池",t:"“碲”与“硒”同族，都介于金属与非金属之间"},
+{z:53,s:"I",n:"碘",en:"Iodine",m:"126.9",p:5,g:17,c:"halogen",st:"固",cfg:"[Kr]4d¹⁰5s²5p⁵",v:"−1、+5",pr:"紫黑色固体，易升华产生紫色蒸气|氧化性比 Cl₂、Br₂ 弱|淀粉遇 I₂ 变蓝（特征反应）|与金属反应生成碘化物",u:"碘酒；食盐加碘（加碘酸钾）；防辐射",t:"升华是物理变化，可用于分离提纯 I₂"},
+{z:54,s:"Xe",n:"氙",en:"Xenon",m:"131.3",p:5,g:18,c:"noble",st:"气",cfg:"[Kr]4d¹⁰5s²5p⁶",v:"0",pr:"无色，化学性质极不活泼|但能与 F₂、O₂ 在一定条件下形成化合物（XeF₂、XeO₃）|通电发出强白光",u:"氙灯（汽车大灯、放映机）；麻醉剂",t:"稀有气体并非绝对不能成键，XeF₂ 就是经典反例"},
+{z:55,s:"Cs",n:"铯",en:"Caesium",m:"132.9",p:6,g:1,c:"alkali",st:"固",cfg:"[Xe]6s¹",v:"+1",pr:"金黄色软金属，最活泼的金属之一|遇水立即爆炸|熔点很低（28.5℃）",u:"铯原子钟（定义“秒”）；光电管",t:"Cs 是金属性最强的元素（Fr 虽更活泼但极不稳定）"},
+{z:56,s:"Ba",n:"钡",en:"Barium",m:"137.3",p:6,g:2,c:"alkaline",st:"固",cfg:"[Xe]6s²",v:"+2",pr:"银白色金属，较活泼|焰色反应呈黄绿色|BaSO₄ 不溶于水也不溶于酸，可作“钡餐”|BaCl₂ 可溶且有毒",u:"钡餐（BaSO₄）；烟花（绿色）；制取其他钡盐",t:"检验 SO₄²⁻：加 BaCl₂ 生成白色沉淀，且不溶于稀盐酸"},
+{z:57,s:"La",n:"镧",en:"Lanthanum",m:"138.9",p:6,g:0,c:"lanth",st:"固",cfg:"[Xe]5d¹6s²",v:"+3",pr:"银白色，稀土元素，较活泼|常见 +3 价|在空气中易被氧化",u:"储氢合金（镧镍合金）；光学玻璃",t:"镧系 15 种元素性质极为相似，都以 +3 价为主，合称稀土元素"},
+{z:58,s:"Ce",n:"铈",en:"Cerium",m:"140.1",p:6,g:0,c:"lanth",st:"固",cfg:"[Xe]4f¹5d¹6s²",v:"+3、+4",pr:"灰色，稀土中含量最多|有 +3、+4 价|CeO₂ 是优良抛光粉",u:"玻璃抛光粉；汽车尾气催化剂；打火石",t:"镧系中最“不安分”的一个，有稳定的 +4 价"},
+{z:59,s:"Pr",n:"镨",en:"Praseodymium",m:"140.9",p:6,g:0,c:"lanth",st:"固",cfg:"[Xe]4f³6s²",v:"+3",pr:"浅黄色金属，稀土元素|常见 +3 价",u:"玻璃着色（绿色）；强磁体；焊工护目镜",t:"镨钕合金是制造强磁体的原料"},
+{z:60,s:"Nd",n:"钕",en:"Neodymium",m:"144.2",p:6,g:0,c:"lanth",st:"固",cfg:"[Xe]4f⁴6s²",v:"+3",pr:"银白色，稀土元素|Nd₂Fe₁₄B 是目前最强的永磁材料",u:"钕铁硼永磁体（电机、耳机）；激光",t:"“磁王”钕铁硼，手机振动马达里就有"},
+{z:61,s:"Pm",n:"钷",en:"Promethium",m:"145",p:6,g:0,c:"lanth",st:"固",cfg:"[Xe]4f⁵6s²",v:"+3",pr:"放射性稀土元素，自然界几乎不存在|常见 +3 价|属人工合成元素",u:"核电池；厚度计",t:"镧系中唯一没有稳定同位素的元素"},
+{z:62,s:"Sm",n:"钐",en:"Samarium",m:"150.4",p:6,g:0,c:"lanth",st:"固",cfg:"[Xe]4f⁶6s²",v:"+3、+2",pr:"银白色稀土金属|有 +2、+3 价|SmCo 永磁体耐高温",u:"永磁材料；核反应堆控制棒；中子吸收剂",t:"钐钴磁体能耐 300℃ 以上高温"},
+{z:63,s:"Eu",n:"铕",en:"Europium",m:"152.0",p:6,g:0,c:"lanth",st:"固",cfg:"[Xe]4f⁷6s²",v:"+3、+2",pr:"银白色稀土金属|能发出鲜艳的荧光|有 +2、+3 价",u:"彩色荧光粉（红色）；防伪标记",t:"欧元纸币的防伪荧光就用到铕"},
+{z:64,s:"Gd",n:"钆",en:"Gadolinium",m:"157.3",p:6,g:0,c:"lanth",st:"固",cfg:"[Xe]4f⁷5d¹6s²",v:"+3",pr:"银白色稀土金属|磁性很强|常见 +3 价",u:"磁共振造影剂；磁制冷材料",t:"钆的顺磁性在所有元素中名列前茅"},
+{z:65,s:"Tb",n:"铽",en:"Terbium",m:"158.9",p:6,g:0,c:"lanth",st:"固",cfg:"[Xe]4f⁹6s²",v:"+3",pr:"银灰色稀土金属|常见 +3 价|荧光性能优异",u:"绿色荧光粉；磁致伸缩材料",t:"三基色荧光粉中，绿光常由铽提供"},
+{z:66,s:"Dy",n:"镝",en:"Dysprosium",m:"162.5",p:6,g:0,c:"lanth",st:"固",cfg:"[Xe]4f¹⁰6s²",v:"+3",pr:"银白色稀土金属|常见 +3 价|能提高磁体的耐热性",u:"高性能钕铁硼磁体添加剂；核反应堆控制棒",t:"“镝”能显著提升磁体在高温下的稳定性"},
+{z:67,s:"Ho",n:"钬",en:"Holmium",m:"164.9",p:6,g:0,c:"lanth",st:"固",cfg:"[Xe]4f¹¹6s²",v:"+3",pr:"银白色稀土金属|磁性极强|常见 +3 价",u:"激光医疗（碎石）；强磁场磁极",t:"钬激光常用于泌尿外科碎石手术"},
+{z:68,s:"Er",n:"铒",en:"Erbium",m:"167.3",p:6,g:0,c:"lanth",st:"固",cfg:"[Xe]4f¹²6s²",v:"+3",pr:"银白色稀土金属|常见 +3 价|光学性能突出",u:"光纤放大器；激光；粉色玻璃着色",t:"掺铒光纤放大器是长距离光通信的核心"},
+{z:69,s:"Tm",n:"铥",en:"Thulium",m:"168.9",p:6,g:0,c:"lanth",st:"固",cfg:"[Xe]4f¹³6s²",v:"+3",pr:"银白色稀土金属|常见 +3 价|是镧系中含量最少的元素之一",u:"便携式 X 射线源；激光",t:"含量稀少，价格昂贵"},
+{z:70,s:"Yb",n:"镱",en:"Ytterbium",m:"173.0",p:6,g:0,c:"lanth",st:"固",cfg:"[Xe]4f¹⁴6s²",v:"+3、+2",pr:"银白色稀土金属|有 +2、+3 价|4f 轨道已全充满",u:"原子钟；光纤激光器；应力传感器",t:"+2 价较稳定，是镧系中的“异类”"},
+{z:71,s:"Lu",n:"镥",en:"Lutetium",m:"175.0",p:6,g:0,c:"lanth",st:"固",cfg:"[Xe]4f¹⁴5d¹6s²",v:"+3",pr:"银白色稀土金属，镧系中密度最大、硬度最大|常见 +3 价",u:"PET 扫描晶体；石油裂化催化剂",t:"镧系最后一个元素，性质已接近过渡金属"},
+{z:72,s:"Hf",n:"铪",en:"Hafnium",m:"178.5",p:6,g:4,c:"transition",st:"固",cfg:"[Xe]4f¹⁴5d²6s²",v:"+4",pr:"银白色，耐腐蚀，熔点高|与锆性质极为相似|常见 +4 价",u:"核反应堆控制棒；等离子切割电极",t:"与 Zr 常共生，分离困难"},
+{z:73,s:"Ta",n:"钽",en:"Tantalum",m:"180.9",p:6,g:5,c:"transition",st:"固",cfg:"[Xe]4f¹⁴5d³6s²",v:"+5",pr:"银灰色，极耐腐蚀，熔点高|不与王水反应（除 HF）|对人体组织相容性好",u:"钽电容器（手机主板）；外科植入物",t:"耐腐蚀能力强，被称为“金属中的贵族”"},
+{z:74,s:"W",n:"钨",en:"Tungsten",m:"183.8",p:6,g:6,c:"transition",st:"固",cfg:"[Xe]4f¹⁴5d⁴6s²",v:"+6",pr:"银白色，熔点最高的金属（3410℃）|硬度大，常温下不与酸、碱反应|碳化钨 WC 硬度接近金刚石",u:"白炽灯灯丝；硬质合金刀具；高速钢",t:"熔点最高的金属是 W，熔点最高的非金属是 C（金刚石）"},
+{z:75,s:"Re",n:"铼",en:"Rhenium",m:"186.2",p:6,g:7,c:"transition",st:"固",cfg:"[Xe]4f¹⁴5d⁵6s²",v:"+7",pr:"银白色，熔点仅次于钨|耐高温，抗腐蚀|常见 +7 价",u:"喷气发动机叶片；高温合金；催化剂",t:"地壳中含量极低，是“最稀有的金属”之一"},
+{z:76,s:"Os",n:"锇",en:"Osmium",m:"190.2",p:6,g:8,c:"transition",st:"固",cfg:"[Xe]4f¹⁴5d⁶6s²",v:"+4、+8",pr:"灰蓝色，密度最大的金属（22.59 g/cm³）|硬而脆|OsO₄ 有剧毒且易挥发",u:"硬质合金；笔尖；电触点",t:"密度最大的金属，比铅重近一倍"},
+{z:77,s:"Ir",n:"铱",en:"Iridium",m:"192.2",p:6,g:9,c:"transition",st:"固",cfg:"[Xe]4f¹⁴5d⁷6s²",v:"+3、+4",pr:"银白色，极耐腐蚀，密度大|几乎不与任何酸反应|在空气中加热也不氧化",u:"火花塞；高温坩埚；国际标准千克砝码",t:"“铱异常层”是恐龙灭绝小行星撞击说的证据"},
+{z:78,s:"Pt",n:"铂",en:"Platinum",m:"195.1",p:6,g:10,c:"transition",st:"固",cfg:"[Xe]4f¹⁴5d⁹6s¹",v:"+2、+4",pr:"银白色，化学性质极稳定，俗称“铂金”|不溶于单一酸，但能溶于王水|有良好的催化作用|熔点高，耐腐蚀",u:"首饰；催化剂（汽车尾气、石油重整）；电极",t:"王水溶解铂：3Pt+4HNO₃+18HCl=3H₂PtCl₆+4NO↑+8H₂O"},
+{z:79,s:"Au",n:"金",en:"Gold",m:"197.0",p:6,g:11,c:"transition",st:"固",cfg:"[Xe]4f¹⁴5d¹⁰6s¹",v:"+3、+1",pr:"金黄色，延展性最好的金属|化学性质极不活泼，不与一般酸反应|能溶于王水|能与汞形成合金（金汞齐）",u:"首饰；电子元件镀层；储备货币",t:"“真金不怕火炼”说的就是金的化学稳定性"},
+{z:80,s:"Hg",n:"汞",en:"Mercury",m:"200.6",p:6,g:12,c:"transition",st:"液",cfg:"[Xe]4f¹⁴5d¹⁰6s²",v:"+2、+1",pr:"常温下唯一的液态金属，有毒|汞蒸气有毒，温度计打碎后要撒硫粉处理|与硫反应生成 HgS|能溶解许多金属形成汞齐",u:"温度计；气压计；荧光灯（正逐步淘汰）",t:"汞洒落：Hg+S=HgS，把有毒的汞转化成稳定的硫化汞"},
+{z:81,s:"Tl",n:"铊",en:"Thallium",m:"204.4",p:6,g:13,c:"post",st:"固",cfg:"[Xe]4f¹⁴5d¹⁰6s²6p¹",v:"+1、+3",pr:"银白色软金属，剧毒，无味无臭|常见 +1 价|曾被用作毒鼠药和谋杀毒物",u:"红外探测器；特种光学玻璃",t:"“铊中毒”是一种典型的重金属中毒，须严格管理"},
+{z:82,s:"Pb",n:"铅",en:"Lead",m:"207.2",p:6,g:14,c:"post",st:"固",cfg:"[Xe]4f¹⁴5d¹⁰6s²6p²",v:"+2、+4",pr:"蓝灰色软金属，密度大，有毒|与稀酸反应缓慢，因为生成难溶的 PbSO₄ 覆盖在表面|以 +2 价为主|能屏蔽 X 射线和 γ 射线",u:"铅蓄电池；防辐射屏蔽；铅字、铅锤",t:"铅蓄电池：负极 Pb、正极 PbO₂、电解液稀硫酸"},
+{z:83,s:"Bi",n:"铋",en:"Bismuth",m:"209.0",p:6,g:15,c:"post",st:"固",cfg:"[Xe]4f¹⁴5d¹⁰6s²6p³",v:"+3、+5",pr:"银白色带粉红，脆，毒性很低|常见 +3 价|是“绿色金属”，可替代铅|晶体表面有彩虹色氧化膜",u:"低熔点合金；胃药（次硝酸铋）；无毒焊料",t:"铋是少数毒性极低的重金属，被称为“最安全的金属”"},
+{z:84,s:"Po",n:"钋",en:"Polonium",m:"209",p:6,g:16,c:"post",st:"固",cfg:"[Xe]4f¹⁴5d¹⁰6s²6p⁴",v:"+2、+4",pr:"银白色放射性金属，居里夫妇发现|极毒，放射性极强|常见 +2、+4 价",u:"中子源；静电消除器；航天热源",t:"放射性极强，1 克钋的毒性远超氰化物"},
+{z:85,s:"At",n:"砹",en:"Astatine",m:"210",p:6,g:17,c:"halogen",st:"固",cfg:"[Xe]4f¹⁴5d¹⁰6s²6p⁵",v:"−1、+1",pr:"放射性卤素，地壳中含量极少|性质与碘相似|半衰期很短",u:"仅用于科学研究",t:"“砹”是卤素中最不稳定的一个，自然界几乎不存在"},
+{z:86,s:"Rn",n:"氡",en:"Radon",m:"222",p:6,g:18,c:"noble",st:"气",cfg:"[Xe]4f¹⁴5d¹⁰6s²6p⁶",v:"0",pr:"无色无味的放射性气体|由镭衰变产生|室内环境污染源之一，长期吸入会致癌",u:"放射治疗；地质勘探示踪",t:"氡是肺癌的第二大诱因（仅次于吸烟）"},
+{z:87,s:"Fr",n:"钫",en:"Francium",m:"223",p:7,g:1,c:"alkali",st:"固",cfg:"[Rn]7s¹",v:"+1",pr:"放射性碱金属，理论上最活泼的金属|半衰期只有 22 分钟|自然界中极微量存在",u:"仅用于科学研究",t:"最活泼的金属，但太不稳定，无法实际使用"},
+{z:88,s:"Ra",n:"镭",en:"Radium",m:"226",p:7,g:2,c:"alkaline",st:"固",cfg:"[Rn]7s²",v:"+2",pr:"银白色放射性金属，居里夫人发现|会发出蓝色荧光|与钡性质相似",u:"早期放射治疗；科研；夜光材料（已禁用）",t:"居里夫人因长期接触镭而患病，放射性防护的教训"},
+{z:89,s:"Ac",n:"锕",en:"Actinium",m:"227",p:7,g:0,c:"actin",st:"固",cfg:"[Rn]6d¹7s²",v:"+3",pr:"银白色放射性金属|锕系元素之首|在暗处发出蓝色荧光|常见 +3 价",u:"中子源；靶材；科研",t:"锕系元素全部具有放射性，性质与镧系相似"},
+{z:90,s:"Th",n:"钍",en:"Thorium",m:"232.0",p:7,g:0,c:"actin",st:"固",cfg:"[Rn]6d²7s²",v:"+4",pr:"银白色放射性金属|ThO₂ 熔点极高|常见 +4 价|储量比铀多",u:"核燃料（钍基熔盐堆）；高温耐火材料",t:"钍基核能被称为“更安全的核能”，是研究热点"},
+{z:91,s:"Pa",n:"镤",en:"Protactinium",m:"231.0",p:7,g:0,c:"actin",st:"固",cfg:"[Rn]5f²6d¹7s²",v:"+5",pr:"银白色放射性金属|极稀有且有毒|常见 +5 价",u:"科研",t:"地壳中含量极低，研究价值大于实用价值"},
+{z:92,s:"U",n:"铀",en:"Uranium",m:"238.0",p:7,g:0,c:"actin",st:"固",cfg:"[Rn]5f³6d¹7s²",v:"+6、+4",pr:"银白色放射性金属|²³⁵U 能发生链式裂变反应|常见 +6 价（UO₂²⁺ 黄色）|密度极大",u:"核电站燃料；核武器；贫铀装甲",t:"核裂变是核变化，不属于化学变化——化学只涉及核外电子"},
+{z:93,s:"Np",n:"镎",en:"Neptunium",m:"237",p:7,g:0,c:"actin",st:"固",cfg:"[Rn]5f⁴6d¹7s²",v:"+5",pr:"银白色放射性金属|第一个被发现的人工超铀元素|常见 +5 价",u:"中子探测器；科研",t:"“超铀元素”指原子序数大于 92 的人造元素"},
+{z:94,s:"Pu",n:"钚",en:"Plutonium",m:"244",p:7,g:0,c:"actin",st:"固",cfg:"[Rn]5f⁶7s²",v:"+4",pr:"银白色放射性金属|极毒|²³⁹Pu 可作核燃料和核武器装料|常见 +4 价",u:"核燃料；同位素电池（深空探测器）",t:"“旅行者号”探测器用的就是钚-238 同位素电池"},
+{z:95,s:"Am",n:"镅",en:"Americium",m:"243",p:7,g:0,c:"actin",st:"固",cfg:"[Rn]5f⁷7s²",v:"+3",pr:"银白色放射性金属|常见 +3 价|α 放射性强",u:"离子式烟雾报警器（²⁴¹Am）",t:"家用烟雾报警器里就有一点点镅"},
+{z:96,s:"Cm",n:"锔",en:"Curium",m:"247",p:7,g:0,c:"actin",st:"固",cfg:"[Rn]5f⁷6d¹7s²",v:"+3",pr:"银白色放射性金属|以居里夫妇命名|常见 +3 价|放射性极强，会自发光",u:"航天器电源；α 粒子源",t:"元素命名纪念居里夫妇（Curie）"},
+{z:97,s:"Bk",n:"锫",en:"Berkelium",m:"247",p:7,g:0,c:"actin",st:"固",cfg:"[Rn]5f⁹7s²",v:"+3",pr:"银白色放射性金属|人工合成超铀元素|常见 +3 价",u:"仅用于科研",t:"以美国伯克利（Berkeley）命名"},
+{z:98,s:"Cf",n:"锎",en:"Californium",m:"251",p:7,g:0,c:"actin",st:"固",cfg:"[Rn]5f¹⁰7s²",v:"+3",pr:"银白色放射性金属|是极强的中子源|常见 +3 价|价格极其昂贵",u:"中子源（探矿、癌症治疗）；科研",t:"²⁵²Cf 是最强的中子源之一，每微克价值上千万美元"},
+{z:99,s:"Es",n:"锿",en:"Einsteinium",m:"252",p:7,g:0,c:"actin",st:"固",cfg:"[Rn]5f¹¹7s²",v:"+3",pr:"银白色放射性金属|人工合成|以爱因斯坦命名|常见 +3 价",u:"仅用于科研",t:"在氢弹爆炸残骸中首次被发现"},
+{z:100,s:"Fm",n:"镄",en:"Fermium",m:"257",p:7,g:0,c:"actin",st:"固",cfg:"[Rn]5f¹²7s²",v:"+3",pr:"放射性金属，人工合成|以物理学家费米命名|常见 +3 价",u:"仅用于科研",t:"至此已无法用称量法研究其性质，只能按原子个数研究"},
+{z:101,s:"Md",n:"钔",en:"Mendelevium",m:"258",p:7,g:0,c:"actin",st:"固",cfg:"[Rn]5f¹³7s²",v:"+3、+2",pr:"放射性金属，人工合成|以门捷列夫命名|有 +2、+3 价",u:"仅用于科研",t:"元素命名纪念周期表的创立者门捷列夫"},
+{z:102,s:"No",n:"锘",en:"Nobelium",m:"259",p:7,g:0,c:"actin",st:"固",cfg:"[Rn]5f¹⁴7s²",v:"+2、+3",pr:"放射性金属，人工合成|以诺贝尔命名|+2 价较稳定",u:"仅用于科研",t:"唯一能以 +2 价为稳定价态的超铀元素"},
+{z:103,s:"Lr",n:"铹",en:"Lawrencium",m:"262",p:7,g:0,c:"actin",st:"固",cfg:"[Rn]5f¹⁴7s²7p¹",v:"+3",pr:"放射性金属，人工合成|锕系最后一个元素|常见 +3 价",u:"仅用于科研",t:"以回旋加速器发明者劳伦斯命名"},
+{z:104,s:"Rf",n:"",en:"Rutherfordium",m:"267",p:7,g:4,c:"transition",st:"固",cfg:"[Rn]5f¹⁴6d²7s²",v:"+4",pr:"人工合成的超重元素，半衰期极短|性质与铪相似|只能以极少量原子形式存在",u:"仅用于基础研究",t:"超重元素主要靠理论预测性质，实验数据极少"},
+{z:105,s:"Db",n:"",en:"Dubnium",m:"268",p:7,g:5,c:"transition",st:"固",cfg:"[Rn]5f¹⁴6d³7s²",v:"+5",pr:"人工合成的超重元素|性质与钽相似|半衰期极短",u:"仅用于基础研究",t:"原子序数越大，半衰期通常越短"},
+{z:106,s:"Sg",n:"",en:"Seaborgium",m:"269",p:7,g:6,c:"transition",st:"固",cfg:"[Rn]5f¹⁴6d⁴7s²",v:"+6",pr:"人工合成的超重元素|性质与钨相似|半衰期极短",u:"仅用于基础研究",t:"以核化学家西博格命名"},
+{z:107,s:"Bh",n:"",en:"Bohrium",m:"270",p:7,g:7,c:"transition",st:"固",cfg:"[Rn]5f¹⁴6d⁵7s²",v:"+7",pr:"人工合成的超重元素|性质与铼相似|半衰期极短",u:"仅用于基础研究",t:"以物理学家玻尔命名"},
+{z:108,s:"Hs",n:"",en:"Hassium",m:"269",p:7,g:8,c:"transition",st:"固",cfg:"[Rn]5f¹⁴6d⁶7s²",v:"+8",pr:"人工合成的超重元素|性质与锇相似|半衰期极短",u:"仅用于基础研究",t:"已能观察到它的化学性质，与锇同族"},
+{z:109,s:"Mt",n:"",en:"Meitnerium",m:"278",p:7,g:9,c:"transition",st:"固",cfg:"[Rn]5f¹⁴6d⁷7s²",v:"—",pr:"人工合成的超重元素|性质推测与铱相似|半衰期极短",u:"仅用于基础研究",t:"以物理学家迈特纳命名"},
+{z:110,s:"Ds",n:"",en:"Darmstadtium",m:"281",p:7,g:10,c:"transition",st:"固",cfg:"[Rn]5f¹⁴6d⁸7s²",v:"—",pr:"人工合成的超重元素|性质推测与铂相似|半衰期极短",u:"仅用于基础研究",t:"由其合成地德国达姆施塔特命名"},
+{z:111,s:"Rg",n:"",en:"Roentgenium",m:"282",p:7,g:11,c:"transition",st:"固",cfg:"[Rn]5f¹⁴6d⁹7s²",v:"—",pr:"人工合成的超重元素|性质推测与金相似|半衰期极短",u:"仅用于基础研究",t:"以 X 射线发现者伦琴命名"},
+{z:112,s:"Cn",n:"",en:"Copernicium",m:"285",p:7,g:12,c:"transition",st:"固",cfg:"[Rn]5f¹⁴6d¹⁰7s²",v:"+2",pr:"人工合成的超重元素|性质推测与汞相似，可能易挥发|半衰期极短",u:"仅用于基础研究",t:"以天文学家哥白尼命名"},
+{z:113,s:"Nh",n:"",en:"Nihonium",m:"286",p:7,g:13,c:"post",st:"固",cfg:"[Rn]5f¹⁴6d¹⁰7s²7p¹",v:"+1",pr:"人工合成的超重元素|日本科学家合成并命名|半衰期极短",u:"仅用于基础研究",t:"首个由亚洲国家命名的化学元素"},
+{z:114,s:"Fl",n:"",en:"Flerovium",m:"289",p:7,g:14,c:"post",st:"固",cfg:"[Rn]5f¹⁴6d¹⁰7s²7p²",v:"+2",pr:"人工合成的超重元素|性质推测与铅相似|半衰期极短",u:"仅用于基础研究",t:"以核物理学家弗廖罗夫命名"},
+{z:115,s:"Mc",n:"",en:"Moscovium",m:"290",p:7,g:15,c:"post",st:"固",cfg:"[Rn]5f¹⁴6d¹⁰7s²7p³",v:"+1",pr:"人工合成的超重元素|性质推测与铋相似|半衰期极短",u:"仅用于基础研究",t:"以俄罗斯莫斯科州命名"},
+{z:116,s:"Lv",n:"",en:"Livermorium",m:"293",p:7,g:16,c:"post",st:"固",cfg:"[Rn]5f¹⁴6d¹⁰7s²7p⁴",v:"+2",pr:"人工合成的超重元素|性质推测与碲相似|半衰期极短",u:"仅用于基础研究",t:"以美国利弗莫尔实验室命名"},
+{z:117,s:"Ts",n:"",en:"Tennessine",m:"294",p:7,g:17,c:"halogen",st:"固",cfg:"[Rn]5f¹⁴6d¹⁰7s²7p⁵",v:"−1",pr:"人工合成的超重元素|性质推测与卤素相似|半衰期极短",u:"仅用于基础研究",t:"名称来自美国田纳西州"},
+{z:118,s:"Og",n:"",en:"Oganesson",m:"294",p:7,g:18,c:"noble",st:"固",cfg:"[Rn]5f¹⁴6d¹⁰7s²7p⁶",v:"0",pr:"人工合成的超重元素|性质推测与稀有气体相似，但可能是固体|半衰期极短",u:"仅用于基础研究",t:"目前已知原子序数最大的元素，周期表到此为止"}
+];
+
+/* =========================================================
+   分类与族名
+   ========================================================= */
+const CAT = {
+  alkali:{label:"碱金属",color:"#ff6b6b"},
+  alkaline:{label:"碱土金属",color:"#ffa94d"},
+  transition:{label:"过渡金属",color:"#4dabf7"},
+  post:{label:"其他金属",color:"#63e6be"},
+  metalloid:{label:"准金属",color:"#b197fc"},
+  nonmetal:{label:"非金属",color:"#69db7c"},
+  halogen:{label:"卤素",color:"#ffe066"},
+  noble:{label:"稀有气体",color:"#f783ac"},
+  lanth:{label:"镧系元素",color:"#a5d8ff"},
+  actin:{label:"锕系元素",color:"#ffd8a8"}
+};
+
+const GROUP_NAME = {1:"ⅠA",2:"ⅡA",3:"ⅢB",4:"ⅣB",5:"ⅤB",6:"ⅥB",7:"ⅦB",8:"Ⅷ",9:"Ⅷ",10:"Ⅷ",11:"ⅠB",12:"ⅡB",13:"ⅢA",14:"ⅣA",15:"ⅤA",16:"ⅥA",17:"ⅦA",18:"0"};
+
+const TREND = {
+  all:"<b>使用提示</b>：点击任意方格查看该元素的性质；上方按<b>周期</b>或<b>族</b>筛选，同一行/列的元素会高亮，便于观察递变规律。",
+  p1:"<b>第 1 周期</b>：只有 H、He 两种元素，最多只能容纳 2 个电子，是最短的周期。",
+  p2:"<b>第 2 周期</b>：Li→Ne，最外层电子数由 1 增到 8；<em>原子半径逐渐减小，金属性减弱、非金属性增强</em>。",
+  p3:"<b>第 3 周期</b>：Na→Ar 同上递变。Na、Mg、Al 是金属，Si 是半导体，P、S、Cl 是非金属，Ar 是稀有气体。",
+  p4:"<b>第 4 周期</b>：K→Kr，首次出现 10 个过渡元素（Sc→Zn）。同周期从左到右金属性减弱、非金属性增强。",
+  p5:"<b>第 5 周期</b>：Rb→Xe，结构同第 4 周期，但元素更“重”，金属性整体更强。",
+  p6:"<b>第 6 周期</b>：Cs→Rn，插入了镧系 15 种元素，它们性质极为相似，统称稀土元素。",
+  p7:"<b>第 7 周期</b>：Fr→Og，全部具有放射性，绝大多数是人工合成的超重元素。",
+  "group:ⅠA":"<b>第ⅠA族（碱金属）</b>：Li→Cs 最外层 1 个电子，易失电子；<em>从上到下金属性增强，与水反应越来越剧烈</em>。H 较特殊，常表现非金属性。",
+  "group:ⅡA":"<b>第ⅡA族（碱土金属）</b>：Be→Ra 最外层 2 个电子；金属性比同周期碱金属弱，从上到下逐渐增强。",
+  "group:ⅢA":"<b>第ⅢA族</b>：B(准金属)→Al→Ga→In→Tl；Al 及其化合物表现两性，从上到下金属性增强。",
+  "group:ⅣA":"<b>第ⅣA族</b>：C→Si→Ge→Sn→Pb，从上到下金属性增强；C、Si 是非金属，Ge 是半导体，Sn、Pb 是金属。",
+  "group:ⅤA":"<b>第ⅤA族</b>：N→P→As→Sb→Bi，非金属性递减；N、P 是非金属，Bi 已是金属。",
+  "group:ⅥA":"<b>第ⅥA族（氧族）</b>：O→S→Se→Te，非金属性递减；O 的非金属性仅次于 F。",
+  "group:ⅦA":"<b>第ⅦA族（卤素）</b>：F→I 最外层 7 个电子，易得 1 个电子；<em>氧化性 F₂>Cl₂>Br₂>I₂，从上到下减弱</em>。",
+  "group:0":"<b>0 族（稀有气体）</b>：He、Ne、Ar、Kr、Xe、Rn，最外层已达稳定结构，化学性质极不活泼。",
+  "group:ⅢB":"<b>第ⅢB族</b>：Sc、Y、La(镧系)、Ac(锕系)，常见 +3 价，是过渡金属的开端。",
+  "group:ⅣB":"<b>第ⅣB族</b>：Ti、Zr、Hf，熔点高、耐腐蚀，都是重要的结构金属。",
+  "group:ⅤB":"<b>第ⅤB族</b>：V、Nb、Ta，常见 +5 价，耐高温、耐腐蚀。",
+  "group:ⅥB":"<b>第ⅥB族</b>：Cr、Mo、W，熔点高、硬度大；Cr 常见 +3、+6 价，W 是熔点最高的金属。",
+  "group:ⅦB":"<b>第ⅦB族</b>：Mn、Tc、Re；Mn 常见 +2、+4、+7 价，KMnO₄ 是中学最重要的强氧化剂之一。",
+  "group:Ⅷ":"<b>第Ⅷ族</b>：Fe、Co、Ni 及铂系元素。铁是用量最大的金属，常见 +2、+3 价；铂系元素化学性质稳定，常用作催化剂。",
+  "group:ⅠB":"<b>第ⅠB族</b>：Cu、Ag、Au，金属活动性弱、化学性质稳定；Cu 常见 +1、+2 价，Ag、Au 以 +1、+3 价为主。",
+  "group:ⅡB":"<b>第ⅡB族</b>：Zn、Cd、Hg；Zn、Cd 常见 +2 价，Hg 是常温下唯一的液态金属。",
+  "f:lanth":"<b>镧系元素（57~71 号）</b>：性质极为相似，都以 +3 价为主，合称稀土元素，彼此分离十分困难。",
+  "f:actin":"<b>锕系元素（89~103 号）</b>：全部具有放射性，其中铀、钚可用作核燃料。",
+  "cat:transition":"<b>过渡金属元素</b>：ⅢB~ⅡB 共 10 列（d 区，本表共 38 种）。最外层 1~2 个电子，次外层 d 轨道参与成键 → <em>多种化合价</em>（Fe +2/+3、Mn +2/+4/+7）、<em>离子多有颜色</em>（Cu²⁺ 蓝、Fe³⁺ 棕黄、MnO₄⁻ 紫红）、<em>常作催化剂</em>（Pt、V₂O₅）。"
+};
+
+/* =========================================================
+   原子结构 · 电子式 · 电子排布 计算
+   ========================================================= */
+const CORES = {
+  He:"1s²",
+  Ne:"1s²2s²2p⁶",
+  Ar:"1s²2s²2p⁶3s²3p⁶",
+  Kr:"1s²2s²2p⁶3s²3p⁶3d¹⁰4s²4p⁶",
+  Xe:"1s²2s²2p⁶3s²3p⁶3d¹⁰4s²4p⁶4d¹⁰5s²5p⁶",
+  Rn:"1s²2s²2p⁶3s²3p⁶3d¹⁰4s²4p⁶4d¹⁰5s²5p⁶4f¹⁴5d¹⁰6s²6p⁶"
+};
+const SUPS = ["⁰","¹","²","³","⁴","⁵","⁶","⁷","⁸","⁹"];
+const SUP = {}; SUPS.forEach((ch,i)=>{ SUP[ch] = i; });
+
+/* 简化排布式 → 完整排布式 */
+function fullCfg(cfg){
+  const m = /^\[([A-Za-z]+)\](.*)$/.exec(cfg);
+  if(!m) return cfg;
+  return (CORES[m[1]] || "") + m[2];
+}
+/* 由排布式统计各电子层电子数，如 Fe → [2,8,14,2] */
+function shellsOf(cfg){
+  const full = fullCfg(cfg);
+  const sh = {};
+  const re = /(\d)([spdf])([⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g;
+  let m;
+  while((m = re.exec(full))){
+    let cnt = 0;
+    for(const ch of m[3]) cnt = cnt*10 + SUP[ch];
+    sh[m[1]] = (sh[m[1]] || 0) + cnt;
+  }
+  return Object.keys(sh).sort((a,b)=>a-b).map(k=>sh[k]);
+}
+/* 最外层电子数（主族）；过渡金属/镧锕系返回 null */
+function valenceOf(el){
+  if(el.c==="transition" || el.c==="lanth" || el.c==="actin") return null;
+  if(el.z === 2) return 2;      // He 只有 1 个电子层、2 个电子
+  if(el.g===1) return 1;
+  if(el.g===2) return 2;
+  if(el.g>=13) return el.g - 10;
+  return null;
+}
+
+/* 原子结构示意图（SVG） */
+function atomicSVG(shells, z, color){
+  const n = shells.length;
+  if(!n) return "";
+  const r0 = 22, dr = 13;
+  const maxR = r0 + (n-1)*dr;
+  const cx = 30, cy = maxR + 16;
+  const W = cx + maxR + 28, H = cy*2;
+  let s = `<svg class="asvg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  shells.forEach((cnt,i)=>{
+    const r = r0 + i*dr;
+    s += `<path d="M ${cx} ${cy-r} A ${r} ${r} 0 0 1 ${cx} ${cy+r}" fill="none" stroke="${color}" stroke-opacity=".5" stroke-width="1.2"/>`;
+    const a = -0.95;
+    const lx = cx + 2;
+    const ly = cy - r - 4;
+    s += `<text x="${lx}" y="${ly}" fill="#e6f0fa" font-size="10" font-family="Consolas,monospace" text-anchor="middle" stroke="#0d131c" stroke-width="3" paint-order="stroke">${cnt}</text>`;
+  });
+  s += `<circle cx="${cx}" cy="${cy}" r="12" fill="rgba(255,255,255,.07)" stroke="${color}" stroke-width="1.2"/>`;
+  s += `<text x="${cx}" y="${cy+4}" fill="${color}" font-size="11" font-weight="700" text-anchor="middle" font-family="Consolas,monospace">+${z}</text>`;
+  s += `</svg>`;
+  return s;
+}
+
+/* 原子电子式：小圆点分布在符号四周（上、右、下、左） */
+function lewisHTML(el){
+  const v = valenceOf(el);
+  if(v === null) return "";
+  const slots = [[],[],[],[]];
+  if(el.z === 2){
+    slots[0] = [1,1];           // He：2 个电子已成对
+  } else {
+    let rem = v;
+    for(let i=0;i<4 && rem>0;i++){ slots[i].push(1); rem--; }
+    for(let i=0;i<4 && rem>0;i++){ slots[i].push(1); rem--; }
+  }
+  const cell = i => `<span class="slot s${i}">${slots[i].map(()=>"<i></i>").join("")}</span>`;
+  return `<div class="lewis">${cell(0)}${cell(1)}${cell(2)}${cell(3)}<span class="sym">${el.s}</span></div>`;
+}
+
+function lewisNote(el, v){
+  if(el.z === 1) return "最外层 1 个电子，既可失去 1 个电子形成 H⁺，也可得到 1 个电子形成 H⁻。";
+  if(el.z === 2) return "最外层 2 个电子，已达稳定结构，化学性质不活泼。";
+  if(v === 8) return "最外层 8 个电子，已达稳定结构，化学性质不活泼。";
+  if(v <= 3) return `最外层 ${v} 个电子，容易失去 ${v} 个电子形成 ${el.s}${SUPS[v]}⁺ 阳离子。`;
+  if(v === 4) return "最外层 4 个电子，既不易得也不易失电子，通常与其他原子共用电子对形成共价化合物。";
+  return `最外层 ${v} 个电子，容易得到 ${8-v} 个电子形成 ${el.s}${SUPS[8-v]}⁻ 阴离子。`;
+}
+
+/* 方程式渲染：左式 + 条件箭头 + 右式 */
+function eqHTML(r){
+  const l = r[0], cond = r[1], right = r[2];
+  let arrow;
+  if(!cond) arrow = `<span class="arr"><b>=</b></span>`;
+  else if(cond === "⇌") arrow = `<span class="arr"><b>⇌</b></span>`;
+  else arrow = `<span class="arr"><i>${cond}</i><b>=</b></span>`;
+  return `${l} ${arrow} ${right}`;
+}
+
+/* =========================================================
+   重点元素的高中常见反应（按原子序数索引）
+   格式：[ 左式, 条件, 右式, 现象/说明 ]
+   ========================================================= */
+const RX = {
+  1:[["2H₂ + O₂","点燃","2H₂O","淡蓝色火焰，产物只有水"],
+     ["H₂ + Cl₂","点燃","2HCl","苍白色火焰，瓶口出现白雾"],
+     ["H₂ + CuO","△","Cu + H₂O","黑色粉末变红色，试管口有水珠"]],
+  6:[["C + O₂","点燃","CO₂","氧气充足，充分燃烧"],
+     ["2C + O₂","点燃","2CO","氧气不足，不充分燃烧"],
+     ["C + H₂O(g)","高温","CO + H₂","制水煤气"],
+     ["2CuO + C","高温","2Cu + CO₂↑","黑色变红色，碳作还原剂"]],
+  7:[["N₂ + 3H₂","高温高压催化剂","2NH₃","合成氨，可逆反应"],
+     ["N₂ + O₂","放电","2NO","自然固氮，NO 为无色气体"],
+     ["3Mg + N₂","点燃","Mg₃N₂","镁在氮气中燃烧，生成淡黄色固体"]],
+  8:[["2H₂ + O₂","点燃","2H₂O","淡蓝色火焰"],
+     ["3Fe + 2O₂","点燃","Fe₃O₄","剧烈燃烧，火星四射"],
+     ["S + O₂","点燃","SO₂","空气中淡蓝色火焰，纯氧中蓝紫色火焰"],
+     ["2Na + O₂","△","Na₂O₂","黄色火焰，生成淡黄色固体"]],
+  11:[["4Na + O₂","","2Na₂O","常温下表面变暗，生成白色固体"],
+      ["2Na + O₂","△","Na₂O₂","黄色火焰，生成淡黄色固体"],
+      ["2Na + 2H₂O","","2NaOH + H₂↑","现象：浮、熔、游、响、红"],
+      ["2Na₂O₂ + 2CO₂","","2Na₂CO₃ + O₂","过氧化钠作供氧剂"]],
+  12:[["2Mg + O₂","点燃","2MgO","耀眼白光，生成白色固体"],
+      ["Mg + 2HCl","","MgCl₂ + H₂↑","剧烈反应，产生大量气泡"],
+      ["2Mg + CO₂","点燃","2MgO + C","镁能在 CO₂ 中继续燃烧，瓶底有黑色固体"],
+      ["Mg + 2H₂O","△","Mg(OH)₂ + H₂↑","与冷水很慢，与热水较快"]],
+  13:[["4Al + 3O₂","","2Al₂O₃","常温下表面形成致密氧化膜"],
+      ["2Al + 6HCl","","2AlCl₃ + 3H₂↑","铝片逐渐溶解，产生大量气泡"],
+      ["2Al + 2NaOH + 6H₂O","","2Na[Al(OH)₄] + 3H₂↑","铝溶于强碱，体现两性"],
+      ["2Al + Fe₂O₃","高温","2Fe + Al₂O₃","铝热反应，剧烈放热，铁熔融"]],
+  14:[["Si + O₂","△","SiO₂","加热条件下被氧化"],
+      ["Si + 4HF","","SiF₄↑ + 2H₂↑","硅能与氢氟酸反应"],
+      ["Si + 2NaOH + H₂O","","Na₂SiO₃ + 2H₂↑","硅溶于强碱溶液"]],
+  16:[["S + O₂","点燃","SO₂","空气中淡蓝色火焰，纯氧中蓝紫色火焰"],
+      ["Fe + S","△","FeS","生成黑色固体，铁显 +2 价"],
+      ["S + H₂","△","H₂S","生成臭鸡蛋气味的气体"],
+      ["S + 2H₂SO₄(浓)","△","3SO₂↑ + 2H₂O","硫既作氧化剂又作还原剂"]],
+  17:[["Cl₂ + H₂","点燃","2HCl","苍白色火焰，瓶口出现白雾"],
+      ["2Fe + 3Cl₂","点燃","2FeCl₃","产生棕褐色烟，溶于水得棕黄色溶液"],
+      ["Cl₂ + H₂O","⇌","HCl + HClO","氯水成分：三分子四离子"],
+      ["Cl₂ + 2NaOH","","NaCl + NaClO + H₂O","制漂白液，也用于尾气吸收"]],
+  19:[["2K + 2H₂O","","2KOH + H₂↑","比钠剧烈得多，常伴随燃烧甚至爆炸"],
+      ["2K + Cl₂","点燃","2KCl","剧烈化合"],
+      ["4K + O₂","","2K₂O","常温下迅速氧化"]],
+  20:[["2Ca + O₂","","2CaO","常温下表面被氧化"],
+      ["Ca + 2H₂O","","Ca(OH)₂ + H₂↑","比钠平缓，烧杯底部出现白色沉淀"],
+      ["CaO + H₂O","","Ca(OH)₂","放出大量热，生石灰变熟石灰"],
+      ["Ca(OH)₂ + CO₂","","CaCO₃↓ + H₂O","澄清石灰水变浑浊"]],
+  26:[["3Fe + 2O₂","点燃","Fe₃O₄","剧烈燃烧，火星四射，生成黑色固体"],
+      ["2Fe + 3Cl₂","点燃","2FeCl₃","棕褐色烟，铁显 +3 价（不是 FeCl₂）"],
+      ["Fe + 2HCl","","FeCl₂ + H₂↑","铁与盐酸只生成 +2 价"],
+      ["3Fe + 4H₂O(g)","高温","Fe₃O₄ + 4H₂","铁与水蒸气反应，不与冷水反应"]],
+  29:[["2Cu + O₂","△","2CuO","紫红色固体变黑色"],
+      ["Cu + 2H₂SO₄(浓)","△","CuSO₄ + SO₂↑ + 2H₂O","溶液变蓝，放出有刺激性气味的气体"],
+      ["3Cu + 8HNO₃(稀)","","3Cu(NO₃)₂ + 2NO↑ + 4H₂O","无色气体，遇空气变红棕色"],
+      ["2FeCl₃ + Cu","","2FeCl₂ + CuCl₂","铜溶于氯化铁溶液，用于制印刷电路板"]],
+  35:[["2NaBr + Cl₂","","2NaCl + Br₂","氯气置换出溴，溶液变橙色"],
+      ["Br₂ + 2KI","","2KBr + I₂","溴置换出碘，淀粉遇碘变蓝"],
+      ["Br₂ + H₂","△","2HBr","加热缓慢化合"]],
+  53:[["2KI + Cl₂","","2KCl + I₂","氯气置换出碘，淀粉遇碘变蓝"],
+      ["2KI + Br₂","","2KBr + I₂","溴置换出碘"],
+      ["I₂ + 2NaOH","","NaI + NaIO + H₂O","碘溶于强碱"]]
+};
+
+/* =========================================================
+   高中重点专题：主族对比 + 常见反应
+   ========================================================= */
+const TOPICS = [
+{
+  id:"halogen", name:"卤族元素", sub:"第ⅦA族", sym:"Cl", color:"#ffe066",
+  intro:"最外层 7 个电子，容易得到 1 个电子形成 −1 价阴离子。从 F 到 I，原子半径增大、得电子能力减弱，单质的氧化性依次减弱，对应阴离子的还原性依次增强。",
+  table:{
+    head:["项目","F₂","Cl₂","Br₂","I₂"],
+    rows:[
+      ["颜色 · 状态","淡黄绿色气体","黄绿色气体","深红棕色液体","紫黑色固体"],
+      ["熔沸点 · 密度","依次升高、增大（F₂ < Cl₂ < Br₂ < I₂）"],
+      ["水中溶解性","与水剧烈反应","1 体积水约溶 2 体积 Cl₂","微溶","微溶"],
+      ["与 H₂ 化合","冷暗处爆炸","光照或点燃爆炸","加热缓慢化合","持续加热缓慢化合"],
+      ["氢化物稳定性","HF 最稳定","HCl","HBr","HI 最不稳定"],
+      ["最高价含氧酸","无正价，不存在","HClO₄ 最强无机酸","HBrO₄ 强酸","HIO₄ 较弱"],
+      ["单质氧化性","最强","较强","中等","较弱"],
+      ["与 Fe 反应","FeF₃","FeCl₃","FeBr₃","FeI₂"]
+    ]
+  },
+  rx:[
+    ["2Fe + 3Cl₂","点燃","2FeCl₃","棕褐色烟；Cl₂ 是强氧化剂，把铁直接氧化到 +3 价"],
+    ["Cu + Cl₂","点燃","CuCl₂","棕黄色烟，溶于水得蓝绿色溶液"],
+    ["Cl₂ + H₂O","⇌","HCl + HClO","HClO 有漂白性、见光分解；干燥的 Cl₂ 不漂白"],
+    ["Cl₂ + 2NaOH","","NaCl + NaClO + H₂O","制漂白液，也用于实验室氯气尾气吸收"],
+    ["2Cl₂ + 2Ca(OH)₂","","CaCl₂ + Ca(ClO)₂ + 2H₂O","制漂白粉，有效成分是 Ca(ClO)₂"],
+    ["2KI + Cl₂","","2KCl + I₂","氧化性 Cl₂ > I₂；淀粉遇 I₂ 变蓝"],
+    ["Cl₂ + 2NaBr","","2NaCl + Br₂","氧化性 Cl₂ > Br₂；溶液变橙色"],
+    ["Cl₂ + 2FeCl₂","","2FeCl₃","把 Fe²⁺ 氧化为 Fe³⁺"],
+    ["MnO₂ + 4HCl(浓)","△","MnCl₂ + Cl₂↑ + 2H₂O","实验室制氯气；饱和食盐水除 HCl，浓硫酸干燥"]
+  ],
+  tips:[
+    "氧化性：F₂ > Cl₂ > Br₂ > I₂；对应阴离子还原性：F⁻ < Cl⁻ < Br⁻ < I⁻（F⁻ 不能被任何氧化剂氧化）",
+    "Cl₂ 溶于水既是氧化剂又是还原剂；HClO 中氯为 +1 价，是弱酸、强氧化剂，见光易分解",
+    "新制氯水：三分子（Cl₂、HClO、H₂O）+ 四离子（H⁺、Cl⁻、ClO⁻、OH⁻ 极少）",
+    "检验 Cl⁻：加 AgNO₃ 溶液和稀硝酸，生成白色沉淀；Br⁻ 淡黄色沉淀、I⁻ 黄色沉淀"
+  ]
+},
+{
+  id:"alkali", name:"碱金属", sub:"第ⅠA族（除 H）", sym:"Na", color:"#ff6b6b",
+  intro:"最外层 1 个电子，容易失去形成 +1 价阳离子。从 Li 到 Cs，原子半径增大、失电子能力增强，金属性依次增强，与氧气、水的反应越来越剧烈。",
+  table:{
+    head:["项目","Li","Na","K","Rb · Cs"],
+    rows:[
+      ["密度 / (g·cm⁻³)","0.53","0.97","0.86","1.53 / 1.90"],
+      ["熔点 / ℃","181","98","63","39 / 28"],
+      ["与 O₂ 反应","只生成 Li₂O","常温 Na₂O，点燃 Na₂O₂","点燃生成 K₂O₂、KO₂","产物更复杂"],
+      ["与水反应","较缓和","浮、熔、游、响、红","更剧烈，可燃烧爆炸","遇水立即爆炸"],
+      ["最高价氧化物对应水化物","LiOH（中强碱）","NaOH（强碱）","KOH（强碱）","RbOH、CsOH（更强碱）"],
+      ["金属性递变","Li < Na < K < Rb < Cs（依次增强）"]
+    ]
+  },
+  rx:[
+    ["4Na + O₂","","2Na₂O","常温下钠表面变暗，生成白色固体"],
+    ["2Na + O₂","△","Na₂O₂","黄色火焰，生成淡黄色固体"],
+    ["2Na + 2H₂O","","2NaOH + H₂↑","现象：浮、熔、游、响、红"],
+    ["2Na₂O₂ + 2H₂O","","4NaOH + O₂↑","过氧化钠既是氧化剂又是还原剂"],
+    ["2Na₂O₂ + 2CO₂","","2Na₂CO₃ + O₂","用于潜水艇、呼吸面具供氧"],
+    ["2K + 2H₂O","","2KOH + H₂↑","比钠剧烈得多，常伴随燃烧"],
+    ["4Li + O₂","","2Li₂O","锂只生成普通氧化物"]
+  ],
+  tips:[
+    "Na、K 保存在煤油中；Li 密度比煤油小，需封存在石蜡中",
+    "焰色反应：Na 黄色、K 紫色（必须透过蓝色钴玻璃观察，滤去黄光）",
+    "Na₂O 是白色固体、碱性氧化物；Na₂O₂ 是淡黄色固体、过氧化物，不是碱性氧化物",
+    "金属性 Li < Na < K < Rb < Cs；对应阳离子的氧化性顺序相反"
+  ]
+},
+{
+  id:"period3", name:"同周期金属性递变", sub:"Na · Mg · Al", sym:"Na", color:"#ffa94d",
+  intro:"同一周期从左到右，原子半径逐渐减小、最外层电子数增多，失电子能力减弱，金属性依次减弱。Na、Mg、Al 与水、与酸反应的剧烈程度，以及最高价氧化物对应水化物的碱性，都能证明这一递变规律。",
+  table:{
+    head:["项目","Na","Mg","Al"],
+    rows:[
+      ["与水反应","常温下剧烈反应","与冷水很慢，与热水明显","常温下几乎不反应"],
+      ["与盐酸反应","非常剧烈","剧烈，气泡很快","较剧烈，开始慢（氧化膜）后加快"],
+      ["与 O₂ 反应","常温氧化；点燃生成 Na₂O₂","点燃剧烈燃烧，耀眼白光","常温生成致密氧化膜；点燃生成 Al₂O₃"],
+      ["最高价氧化物对应水化物","NaOH（强碱）","Mg(OH)₂（中强碱）","Al(OH)₃（两性）"],
+      ["金属性递变","Na > Mg > Al（依次减弱）"]
+    ]
+  },
+  rx:[
+    ["2Na + 2H₂O","","2NaOH + H₂↑","钠与水：浮、熔、游、响、红"],
+    ["Mg + 2H₂O","△","Mg(OH)₂ + H₂↑","镁与热水缓慢反应"],
+    ["2Na + 2HCl","","2NaCl + H₂↑","钠与酸反应比与水更剧烈"],
+    ["Mg + 2HCl","","MgCl₂ + H₂↑","镁与盐酸：剧烈反应，气泡很快"],
+    ["2Al + 6HCl","","2AlCl₃ + 3H₂↑","铝与盐酸：开始较慢，随后加快"],
+    ["NaOH + HCl","","NaCl + H₂O","NaOH 是强碱"],
+    ["Mg(OH)₂ + 2HCl","","MgCl₂ + 2H₂O","Mg(OH)₂ 是中强碱"],
+    ["Al(OH)₃ + 3HCl","","AlCl₃ + 3H₂O","Al(OH)₃ 是两性氢氧化物"]
+  ],
+  tips:[
+    "同周期从左到右：原子半径减小，金属性减弱、非金属性增强",
+    "判断金属性强弱的实验依据：与水或酸反应越剧烈，金属性越强；最高价氧化物对应水化物的碱性越强，金属性越强",
+    "钠与水反应的现象记五个字：浮、熔、游、响、红",
+    "铝与盐酸开始时较慢，是因为表面有一层致密的 Al₂O₃ 氧化膜，打磨后反应明显加快"
+  ]
+},
+{
+  id:"oxygen", name:"氧族元素", sub:"第ⅥA族", sym:"S", color:"#69db7c",
+  intro:"最外层 6 个电子，容易得到 2 个电子形成 −2 价。O 的非金属性仅次于 F；S 既有氧化性又有还原性，是典型的变价非金属。",
+  table:{
+    head:["项目","O","S","Se · Te"],
+    rows:[
+      ["单质","O₂ 无色气体，O₃ 淡蓝色","淡黄色固体，易溶于 CS₂","固体"],
+      ["氢化物","H₂O（稳定）","H₂S（臭鸡蛋气味，弱酸）","H₂Se / H₂Te（更不稳定）"],
+      ["最高价含氧酸","无（O 无正价）","H₂SO₄（强酸）","H₂SeO₄ / H₂TeO₄"],
+      ["非金属性","最强（仅次于 F）","较弱","更弱"]
+    ]
+  },
+  rx:[
+    ["S + O₂","点燃","SO₂","空气中淡蓝色火焰，纯氧中蓝紫色火焰"],
+    ["2SO₂ + O₂","催化剂 △","2SO₃","可逆反应，接触法制硫酸"],
+    ["SO₂ + H₂O","⇌","H₂SO₃","SO₂ 是酸性氧化物，能使品红溶液褪色"],
+    ["SO₃ + H₂O","","H₂SO₄","放出大量热"],
+    ["Cu + 2H₂SO₄(浓)","△","CuSO₄ + SO₂↑ + 2H₂O","浓硫酸表现强氧化性和酸性"],
+    ["C + 2H₂SO₄(浓)","△","CO₂↑ + 2SO₂↑ + 2H₂O","浓硫酸只表现强氧化性"],
+    ["2H₂S + SO₂","","3S + 2H₂O","生成淡黄色固体，同种元素归中反应"],
+    ["SO₂ + 2NaOH","","Na₂SO₃ + H₂O","尾气吸收，防止污染空气"]
+  ],
+  tips:[
+    "浓硫酸三大特性：吸水性、脱水性、强氧化性（常温使 Fe、Al 钝化）",
+    "SO₂ 使品红褪色是化合漂白，加热后恢复红色；使溴水、KMnO₄ 溶液褪色体现还原性",
+    "SO₂ 与 Cl₂ 按 1:1 通入品红溶液不褪色：SO₂ + Cl₂ + 2H₂O = H₂SO₄ + 2HCl",
+    "SO₄²⁻ 检验：先加稀盐酸无现象，再加 BaCl₂ 溶液生成白色沉淀"
+  ]
+},
+{
+  id:"nitrogen", name:"氮族元素", sub:"第ⅤA族", sym:"N", color:"#a5d8ff",
+  intro:"最外层 5 个电子，一般得到 3 个电子形成 −3 价。N 的非金属性强，N₂ 分子中 N≡N 键很稳定；P、As、Sb、Bi 的非金属性依次减弱。",
+  table:{
+    head:["项目","N","P","As · Sb · Bi"],
+    rows:[
+      ["单质","N₂ 无色气体，很稳定","白磷（剧毒、易自燃）/ 红磷","As 准金属，Bi 已是金属"],
+      ["氢化物","NH₃（唯一易溶、显碱性）","PH₃（剧毒，难溶）","AsH₃ 更不稳定"],
+      ["最高价含氧酸","HNO₃（强氧化性酸）","H₃PO₄（中强酸）","H₃AsO₄（弱酸）"],
+      ["非金属性递变","N > P > As > Sb > Bi（依次减弱）"]
+    ]
+  },
+  rx:[
+    ["N₂ + 3H₂","高温高压催化剂","2NH₃","合成氨，可逆反应"],
+    ["N₂ + O₂","放电","2NO","自然固氮；NO 无色、难溶于水"],
+    ["2NO + O₂","","2NO₂","无色气体遇空气变红棕色"],
+    ["3NO₂ + H₂O","","2HNO₃ + NO","工业制硝酸，尾气用 NaOH 溶液吸收"],
+    ["4NH₃ + 5O₂","催化剂 △","4NO + 6H₂O","氨的催化氧化，工业制硝酸的关键一步"],
+    ["NH₃ + HCl","","NH₄Cl","两瓶气体相遇产生白烟"],
+    ["NH₄Cl","△","NH₃↑ + HCl↑","铵盐受热分解"],
+    ["Cu + 4HNO₃(浓)","","Cu(NO₃)₂ + 2NO₂↑ + 2H₂O","浓硝酸被还原为红棕色 NO₂"],
+    ["3Cu + 8HNO₃(稀)","","3Cu(NO₃)₂ + 2NO↑ + 4H₂O","稀硝酸被还原为无色 NO"]
+  ],
+  tips:[
+    "NH₃ 极易溶于水（1 体积水约溶 700 体积 NH₃），可做喷泉实验，用向下排空气法收集",
+    "NH₄⁺ 检验：加 NaOH 溶液并加热，产生使湿润红色石蕊试纸变蓝的气体",
+    "浓硝酸见光易分解：4HNO₃ --光照--> 4NO₂↑ + O₂↑ + 2H₂O，须保存在棕色瓶中",
+    "常温下浓硝酸、浓盐酸使 Fe、Al 钝化；王水 = 浓硝酸 : 浓盐酸 = 1 : 3（体积比）"
+  ]
+},
+{
+  id:"carbon", name:"碳族元素", sub:"第ⅣA族", sym:"Si", color:"#63e6be",
+  intro:"最外层 4 个电子，既不易得电子也不易失电子，常形成共价化合物。从 C 到 Pb 金属性增强，Si 位于金属与非金属的分界处，是良好的半导体。",
+  table:{
+    head:["项目","C","Si","Ge · Sn · Pb"],
+    rows:[
+      ["单质","金刚石、石墨、C₆₀","灰黑色晶体，半导体","Ge 半导体，Sn、Pb 为金属"],
+      ["最高价氧化物","CO₂（酸性氧化物）","SiO₂（酸性氧化物）","GeO₂ / SnO₂ / PbO₂"],
+      ["最高价含氧酸","H₂CO₃（弱酸）","H₂SiO₃（更弱）","—"],
+      ["氢化物","CH₄（稳定）","SiH₄（不稳定）","—"],
+      ["金属性递变","C < Si < Ge < Sn < Pb（依次增强）"]
+    ]
+  },
+  rx:[
+    ["C + O₂","点燃","CO₂","氧气充足，充分燃烧"],
+    ["2C + O₂","点燃","2CO","氧气不足，不充分燃烧"],
+    ["CO₂ + C","高温","2CO","CO₂ 被还原，碳作还原剂"],
+    ["Fe₂O₃ + 3CO","高温","2Fe + 3CO₂","高炉炼铁，CO 作还原剂"],
+    ["CO₂ + Ca(OH)₂","","CaCO₃↓ + H₂O","澄清石灰水变浑浊，用于检验 CO₂"],
+    ["CaCO₃","高温","CaO + CO₂↑","工业制生石灰"],
+    ["SiO₂ + 4HF","","SiF₄↑ + 2H₂O","氢氟酸不能保存在玻璃瓶中"],
+    ["SiO₂ + 2NaOH","","Na₂SiO₃ + H₂O","盛碱液的试剂瓶不能用玻璃塞"],
+    ["Na₂SiO₃ + CO₂ + H₂O","","H₂SiO₃↓ + Na₂CO₃","说明酸性：H₂CO₃ > H₂SiO₃"],
+    ["SiO₂ + 2C","高温","Si + 2CO↑","工业制粗硅"]
+  ],
+  tips:[
+    "同素异形体：金刚石（最硬）、石墨（导电）、C₆₀，物理性质差异大，化学性质相似",
+    "SiO₂ 是共价晶体，不存在单个分子，因此熔点高、硬度大",
+    "酸性：H₂CO₃ > H₂SiO₃，由“强酸制弱酸”可比较非金属性：C > Si",
+    "传统硅酸盐产品三大件：水泥、玻璃、陶瓷"
+  ]
+},
+{
+  id:"soda", name:"钠的化合物", sub:"Na₂CO₃ · NaHCO₃", sym:"Na", color:"#ffa94d",
+  intro:"Na₂CO₃ 与 NaHCO₃ 是高中最常对比的一对物质：溶解度、碱性、热稳定性、与盐酸反应的剧烈程度都不同，鉴别时常用加热法或沉淀法。",
+  table:{
+    head:["项目","Na₂CO₃","NaHCO₃"],
+    rows:[
+      ["俗名","纯碱、苏打","小苏打"],
+      ["颜色状态","白色粉末","白色细小晶体"],
+      ["溶解度（同温）","较大","较小"],
+      ["溶液碱性","较强（同浓度）","较弱"],
+      ["热稳定性","稳定，受热不分解","受热易分解"],
+      ["与盐酸反应","分步进行，开始无气泡","立即产生大量气泡"],
+      ["与 NaOH 溶液","不反应","NaHCO₃ + NaOH = Na₂CO₃ + H₂O"],
+      ["主要用途","玻璃、肥皂、造纸、纺织","发酵粉、治疗胃酸过多、灭火剂"]
+    ]
+  },
+  rx:[
+    ["Na₂CO₃ + 2HCl","","2NaCl + H₂O + CO₂↑","碳酸钠与足量盐酸"],
+    ["NaHCO₃ + HCl","","NaCl + H₂O + CO₂↑","小苏打与盐酸，反应更剧烈"],
+    ["2NaHCO₃","△","Na₂CO₃ + H₂O + CO₂↑","固体受热分解，可用于鉴别两者"],
+    ["NaHCO₃ + NaOH","","Na₂CO₃ + H₂O","碳酸氢钠也能与碱反应"],
+    ["Na₂CO₃ + CO₂ + H₂O","","2NaHCO₃","向饱和碳酸钠溶液中通 CO₂ 会析出晶体"],
+    ["Na₂CO₃ + CaCl₂","","CaCO₃↓ + 2NaCl","鉴别：Na₂CO₃ 产生白色沉淀，稀 NaHCO₃ 溶液不产生"]
+  ],
+  tips:[
+    "除杂：Na₂CO₃ 固体中混有 NaHCO₃ —— 加热；NaHCO₃ 溶液中混有 Na₂CO₃ —— 通入过量 CO₂",
+    "等浓度时碱性 Na₂CO₃ > NaHCO₃；相同质量与足量盐酸反应，NaHCO₃ 产生的 CO₂ 更多",
+    "Na₂CO₃ 是盐却俗称“纯碱”，因为其水溶液中 CO₃²⁻ 水解使溶液显碱性"
+  ]
+},
+{
+  id:"alu", name:"铝及其化合物", sub:"两性 · 铝热反应", sym:"Al", color:"#b197fc",
+  intro:"Al 是典型的“两性”元素：单质、氧化物、氢氧化物既能与强酸反应，又能与强碱反应。Al(OH)₃ 只溶于强碱，不溶于弱碱氨水。",
+  table:{
+    head:["项目","Al","Al₂O₃","Al(OH)₃"],
+    rows:[
+      ["类别","活泼金属","两性氧化物","两性氢氧化物"],
+      ["与强酸","生成 AlCl₃ 和 H₂","生成 AlCl₃ 和 H₂O","生成 AlCl₃ 和 H₂O"],
+      ["与强碱","生成 Na[Al(OH)₄] 和 H₂","生成 Na[Al(OH)₄]","生成 Na[Al(OH)₄]"],
+      ["特性","常温钝化；铝热反应","熔点高，天然刚玉","受热分解；不溶于氨水"]
+    ]
+  },
+  rx:[
+    ["4Al + 3O₂","","2Al₂O₃","常温下表面形成致密氧化膜"],
+    ["2Al + 6HCl","","2AlCl₃ + 3H₂↑","铝片逐渐溶解，产生大量气泡"],
+    ["2Al + 2NaOH + 6H₂O","","2Na[Al(OH)₄] + 3H₂↑","铝溶于强碱；旧教材写作 2Al + 2NaOH + 2H₂O = 2NaAlO₂ + 3H₂↑"],
+    ["2Al + Fe₂O₃","高温","2Fe + Al₂O₃","铝热反应，剧烈放热，可用于焊接钢轨"],
+    ["Al₂O₃ + 6HCl","","2AlCl₃ + 3H₂O","氧化铝溶于强酸"],
+    ["Al₂O₃ + 2NaOH + 3H₂O","","2Na[Al(OH)₄]","氧化铝溶于强碱"],
+    ["Al(OH)₃ + 3HCl","","AlCl₃ + 3H₂O","氢氧化铝溶于强酸"],
+    ["Al(OH)₃ + NaOH","","Na[Al(OH)₄]","氢氧化铝溶于强碱"],
+    ["AlCl₃ + 3NH₃·H₂O","","Al(OH)₃↓ + 3NH₄Cl","实验室制 Al(OH)₃ 的最佳方法，不溶于过量氨水"],
+    ["Na[Al(OH)₄] + CO₂","","Al(OH)₃↓ + NaHCO₃","CO₂ 过量时生成 Al(OH)₃ 和 NaHCO₃"],
+    ["2Al(OH)₃","△","Al₂O₃ + 3H₂O","氢氧化铝受热分解"]
+  ],
+  tips:[
+    "两性：既能与强酸又能与强碱反应生成盐和水——Al、Al₂O₃、Al(OH)₃ 都是",
+    "Al(OH)₃ 只溶于强碱（NaOH、KOH），不溶于弱碱氨水，所以制 Al(OH)₃ 用铝盐 + 氨水",
+    "常温下浓硫酸、浓硝酸使铝钝化，故可用铝制容器储运浓硫酸和浓硝酸",
+    "铝热反应：铝作还原剂，放出大量热，常用于野外焊接钢轨、冶炼难熔金属"
+  ]
+},
+{
+  id:"iron", name:"铁及其化合物", sub:"变价金属", sym:"Fe", color:"#4dabf7",
+  intro:"铁是变价金属：遇弱氧化剂（H⁺、S、I₂、Cu²⁺）生成 +2 价，遇强氧化剂（Cl₂、HNO₃）生成 +3 价。Fe²⁺ 与 Fe³⁺ 的相互转化是核心考点。",
+  table:{
+    head:["项目","Fe","Fe²⁺","Fe³⁺"],
+    rows:[
+      ["溶液颜色","—","浅绿色","棕黄色"],
+      ["氧化性 / 还原性","只有还原性","既有氧化性又有还原性","只有氧化性"],
+      ["相互转化","—","2Fe²⁺ + Cl₂ = 2Fe³⁺ + 2Cl⁻","2Fe³⁺ + Fe = 3Fe²⁺；2Fe³⁺ + Cu = 2Fe²⁺ + Cu²⁺"],
+      ["检验","—","先加 KSCN 无变化，再加氯水变红","加 KSCN 溶液变血红色"],
+      ["氢氧化物","—","Fe(OH)₂ 白色 → 灰绿色 → 红褐色","Fe(OH)₃ 红褐色沉淀"]
+    ]
+  },
+  rx:[
+    ["3Fe + 2O₂","点燃","Fe₃O₄","剧烈燃烧，火星四射，生成黑色固体"],
+    ["2Fe + 3Cl₂","点燃","2FeCl₃","棕褐色烟，铁显 +3 价"],
+    ["Fe + S","△","FeS","铁显 +2 价，说明 S 的氧化性弱于 Cl₂"],
+    ["3Fe + 4H₂O(g)","高温","Fe₃O₄ + 4H₂","铁与水蒸气反应，产物是 Fe₃O₄"],
+    ["Fe + 2HCl","","FeCl₂ + H₂↑","与非氧化性酸只生成 +2 价"],
+    ["2FeCl₃ + Fe","","3FeCl₂","Fe³⁺ 与 Fe 归中生成 Fe²⁺"],
+    ["2FeCl₂ + Cl₂","","2FeCl₃","Fe²⁺ 被氯气氧化为 Fe³⁺"],
+    ["FeCl₃ + 3NaOH","","Fe(OH)₃↓ + 3NaCl","生成红褐色沉淀"],
+    ["FeSO₄ + 2NaOH","","Fe(OH)₂↓ + Na₂SO₄","白色沉淀，迅速变灰绿色，最终变红褐色"],
+    ["4Fe(OH)₂ + O₂ + 2H₂O","","4Fe(OH)₃","白色 → 灰绿色 → 红褐色"],
+    ["2Fe(OH)₃","△","Fe₂O₃ + 3H₂O","加热分解得红棕色 Fe₂O₃"],
+    ["Fe₂O₃ + 6HCl","","2FeCl₃ + 3H₂O","铁锈溶于盐酸，溶液变棕黄色"],
+    ["2Fe³⁺ + Cu","","2Fe²⁺ + Cu²⁺","用 FeCl₃ 溶液腐蚀铜制印刷电路板"]
+  ],
+  tips:[
+    "强氧化剂 Cl₂、HNO₃ → Fe³⁺；弱氧化剂 H⁺、S、I₂、Cu²⁺ → Fe²⁺",
+    "Fe³⁺ 检验：加 KSCN 溶液变血红色（最灵敏）；Fe²⁺ 检验：先加 KSCN 不变色，再滴氯水变红",
+    "Fe(OH)₂ 极易被空气氧化，制备时要把滴管伸入液面下加 NaOH 以隔绝空气",
+    "Fe₃O₄ 是黑色晶体，可看作 FeO·Fe₂O₃，其中铁有 +2、+3 两种价态"
+  ]
+}
+];
+
+/* =========================================================
+   实验动画（纯 CSS）
+   ========================================================= */
+const VIS = {
+  naburn: `<div class="vis">
+    <div class="burnWrap">
+      <div class="flame"><i></i><i></i><i></i></div>
+      <div class="crucible"></div>
+    </div>
+    <span class="visCap">黄色火焰 · 淡黄色固体</span>
+  </div>`,
+  nawater: `<div class="vis">
+    <div class="beaker"><div class="water red"></div><div class="ball"></div></div>
+    <span class="visCap">浮 · 熔 · 游 · 响 · 红</span>
+  </div>`,
+  kwater: `<div class="vis">
+    <div class="beaker"><div class="water red"></div><div class="ball fast"></div></div>
+    <div class="flame p absF"><i></i></div>
+    <span class="visCap">比钠更剧烈 · 轻微爆炸</span>
+  </div>`,
+  flame2: `<div class="vis">
+    <div class="flRow">
+      <div class="flItem"><div class="flame"><i></i></div><b>Na 黄</b></div>
+      <div class="flItem"><div class="flame v"><i></i></div><b>K 紫</b></div>
+    </div>
+    <span class="visCap">钾需透过蓝色钴玻璃观察</span>
+  </div>`,
+  clh2: `<div class="vis">
+    <div class="jar">
+      <div class="flame w"><i></i><i></i></div>
+      <div class="mist"></div>
+    </div>
+    <span class="visCap">苍白色火焰 · 瓶口白雾</span>
+  </div>`,
+  halogen: `<div class="vis">
+    <div class="swatches">
+      <div class="sw"><i style="background:rgba(180,225,80,.65)"></i><b>Cl₂</b></div>
+      <div class="sw"><i style="background:rgba(190,70,35,.8)"></i><b>Br₂</b></div>
+      <div class="sw"><i style="background:rgba(110,55,160,.85)"></i><b>I₂</b></div>
+    </div>
+    <span class="visCap">黄绿气体 · 红棕液体 · 紫黑固体</span>
+  </div>`,
+  displace: `<div class="vis">
+    <div class="tubes">
+      <div class="tcol"><b>NaBr</b><div class="tube"><div class="liq chg orange"></div></div></div>
+      <div class="tcol"><b>KI</b><div class="tube"><div class="liq chg purple"></div></div></div>
+    </div>
+    <span class="visCap">滴氯水：变橙红 / 变紫红</span>
+  </div>`,
+  strips: `<div class="vis">
+    <div class="strips">
+      <div class="strip dry"><span>干燥</span></div>
+      <div class="strip wet"><span>湿润</span></div>
+    </div>
+    <span class="visCap">干燥不褪色 · 湿润褪色</span>
+  </div>`,
+  water3: `<div class="vis">
+    <div class="tubes">
+      <div class="tcol"><b>Na</b><div class="tube"><div class="liq red2"></div><div class="bub fast"><i></i><i></i><i></i><i></i></div></div></div>
+      <div class="tcol"><b>Mg</b><div class="tube"><div class="liq"></div><div class="bub slow"><i></i><i></i></div></div></div>
+      <div class="tcol"><b>Al</b><div class="tube"><div class="liq"></div></div></div>
+    </div>
+    <span class="visCap">Na 剧烈 · Mg 很慢 · Al 几乎不反应</span>
+  </div>`,
+  acid3: `<div class="vis">
+    <div class="tubes">
+      <div class="tcol"><b>Mg</b><div class="tube"><div class="liq"></div><div class="bub fast"><i></i><i></i><i></i><i></i></div></div></div>
+      <div class="tcol"><b>Al</b><div class="tube"><div class="liq"></div><div class="bub mid"><i></i><i></i><i></i></div></div></div>
+    </div>
+    <span class="visCap">Mg 剧烈 · Al 较慢（氧化膜）</span>
+  </div>`,
+  precip: `<div class="vis">
+    <div class="tubes">
+      <div class="tcol"><b>MgCl₂</b><div class="tube"><div class="liq pale"></div><div class="ppt"></div></div></div>
+      <div class="tcol"><b>AlCl₃</b><div class="tube"><div class="liq pale"></div><div class="ppt dissolve"></div></div></div>
+    </div>
+    <span class="visCap">加过量 NaOH：一个不溶，一个溶解</span>
+  </div>`
+};
+
+/* =========================================================
+   实验探究数据（按专题 id 索引）
+   ========================================================= */
+const EXP = {
+  alkali: [
+    { t:"钠在空气中燃烧", vis:"naburn",
+      op:"用镊子取一小块钠，用滤纸吸干表面煤油，放在坩埚中加热。",
+      ph:["钠先<em>熔成光亮的小球</em>","随即剧烈燃烧，发出<em>黄色火焰</em>","生成<em>淡黄色</em>固体"],
+      cl:"常温下钠与 O₂ 生成白色的 Na₂O；点燃时生成淡黄色的 Na₂O₂——条件不同，产物不同。",
+      eq:["2Na + O₂","△","Na₂O₂"] },
+    { t:"钠与水反应", vis:"nawater",
+      op:"向烧杯中加入约 50 mL 水和 2~3 滴酚酞溶液，投入绿豆大小的一块钠。",
+      ph:["<em>浮</em>——钠的密度比水小，浮在水面","<em>熔</em>——反应放热，钠熔成闪亮的小球","<em>游</em>、<em>响</em>——生成的气体推动小球四处游动，发出嘶嘶声","<em>红</em>——溶液变红，说明生成了碱"],
+      cl:"钠密度小于水、熔点低，与水反应放热并生成碱性物质。",
+      eq:["2Na + 2H₂O","","2NaOH + H₂↑"] },
+    { t:"钾与水反应（对比）", vis:"kwater",
+      op:"向烧杯中加入水和酚酞，投入一小块钾。",
+      ph:["反应<em>比钠剧烈得多</em>：钠是“游”，钾是“燃”","常伴随<em>轻微爆炸</em>，火焰呈紫色（钾的焰色）","溶液同样变红"],
+      cl:"钾的原子半径比钠大，最外层电子更易失去，金属性 K > Na。",
+      eq:["2K + 2H₂O","","2KOH + H₂↑"] },
+    { t:"焰色反应", vis:"flame2",
+      op:"用铂丝（或铁丝）蘸取钠盐、钾盐，在酒精灯外焰上灼烧，观察火焰颜色。",
+      ph:["钠盐：<em>黄色</em>火焰","钾盐：<em>紫色</em>火焰（需透过蓝色钴玻璃观察，滤去黄光）"],
+      cl:"焰色反应是元素的性质（物理变化），可用于检验金属元素。每次实验后要用稀盐酸洗净铂丝并灼烧至无色。" }
+  ],
+
+  halogen: [
+    { t:"Cl₂ 与 H₂ 反应", vis:"clh2",
+      op:"点燃纯净的氢气，把导管缓慢伸入盛满氯气的集气瓶中（或把 H₂ 与 Cl₂ 混合后强光照射）。",
+      ph:["安静燃烧，发出<em>苍白色火焰</em>","瓶口出现<em>白雾</em>（生成的 HCl 遇水蒸气形成盐酸小液滴）","若强光照射 H₂ 与 Cl₂ 的混合气体，会<em>爆炸</em>"],
+      cl:"Cl₂ 与 H₂ 化合生成 HCl，HCl 极易溶于水。对比：F₂ 在冷暗处就爆炸，Br₂ 需加热缓慢化合，I₂ 需持续加热才缓慢化合。",
+      eq:["H₂ + Cl₂","点燃","2HCl"] },
+    { t:"卤素单质的颜色和状态", vis:"halogen",
+      op:"观察 Cl₂、Br₂、I₂ 单质的颜色和状态；Br₂ 保存在棕色试剂瓶中并加水封，I₂ 密封保存。",
+      ph:["Cl₂：<em>黄绿色</em>气体，有刺激性气味，有毒","Br₂：<em>深红棕色</em>液体，易挥发，有毒","I₂：<em>紫黑色</em>固体，易升华（产生紫色蒸气）"],
+      cl:"从 F₂ 到 I₂，颜色逐渐加深，状态由气态 → 液态 → 固态，熔沸点依次升高。" },
+    { t:"卤素单质间的置换反应", vis:"displace",
+      op:"向 NaBr 溶液中滴加氯水，再加入 CCl₄ 振荡；向 KI 溶液中滴加氯水（或溴水），观察颜色变化。",
+      ph:["NaBr 溶液：振荡后下层 CCl₄ 呈<em>橙红色</em>（生成了 Br₂）","KI 溶液：溶液变<em>棕黄色</em>，加淀粉溶液变<em>蓝色</em>（生成了 I₂）"],
+      cl:"Cl₂ 能把 Br⁻、I⁻ 氧化：氧化性 Cl₂ > Br₂ > I₂；对应阴离子还原性 I⁻ > Br⁻ > Cl⁻。",
+      eq:["2KI + Cl₂","","2KCl + I₂"] },
+    { t:"氯水的漂白性", vis:"strips",
+      op:"把干燥的有色布条和湿润的有色布条分别放入盛有干燥氯气的集气瓶中。",
+      ph:["干燥布条<em>不褪色</em>","湿润布条<em>褪色</em>"],
+      cl:"起漂白作用的是 Cl₂ 与水反应生成的 HClO，而不是 Cl₂ 本身。",
+      eq:["Cl₂ + H₂O","⇌","HCl + HClO"] }
+  ],
+
+  period3: [
+    { t:"Na、Mg、Al 与冷水反应", vis:"water3",
+      op:"取三支试管各加入等量冷水，分别放入一小块钠、一段镁条、一片铝片（镁、铝先用砂纸打磨）。",
+      ph:["钠：剧烈反应，<em>浮、熔、游、响、红</em>","镁：表面缓慢产生<em>少量气泡</em>，加热后气泡明显加快","铝：<em>几乎无明显现象</em>（表面氧化膜阻碍反应）"],
+      cl:"与水反应的剧烈程度：Na > Mg > Al，说明金属性 Na > Mg > Al。",
+      eq:["Mg + 2H₂O","△","Mg(OH)₂ + H₂↑"] },
+    { t:"Mg、Al 与盐酸反应", vis:"acid3",
+      op:"取两支试管各加入等量 1 mol/L 盐酸，分别投入打磨过的镁条和铝片。",
+      ph:["镁：<em>剧烈反应</em>，产生大量气泡，镁条迅速溶解","铝：开始<em>较慢</em>（先与氧化膜反应），随后加快，气泡比镁慢"],
+      cl:"与酸反应的剧烈程度：Mg > Al，进一步说明金属性 Mg > Al。",
+      eq:["Mg + 2HCl","","MgCl₂ + H₂↑"] },
+    { t:"Mg(OH)₂ 与 Al(OH)₃ 的碱性对比", vis:"precip",
+      op:"取 MgCl₂、AlCl₃ 溶液各少量，分别滴加 NaOH 溶液至过量。",
+      ph:["都先产生<em>白色沉淀</em>","继续滴加 NaOH：Mg(OH)₂ <em>不溶解</em>","Al(OH)₃ <em>溶解</em>，沉淀消失"],
+      cl:"Mg(OH)₂ 是中强碱，Al(OH)₃ 是两性氢氧化物。碱性 Mg(OH)₂ > Al(OH)₃，说明金属性 Mg > Al。",
+      eq:["Al(OH)₃ + NaOH","","Na[Al(OH)₄]"] }
+  ]
+};
+
+/* 元素 → 相关专题（可多个） */
+function topicsOf(el){
+  const arr = [];
+  if(el.c === "lanth" || el.c === "actin") return arr;
+  if(el.z === 11) arr.push("alkali", "period3");
+  if(el.z === 12) arr.push("period3");
+  if(el.z === 13) arr.push("alu", "period3");
+  if(el.z === 26) arr.push("iron");
+  if(el.g === 17) arr.push("halogen");
+  if(el.g === 1 && el.z > 1 && el.z !== 11) arr.push("alkali");
+  if(el.g === 16) arr.push("oxygen");
+  if(el.g === 15) arr.push("nitrogen");
+  if(el.g === 14) arr.push("carbon");
+  return arr;
+}
+
+/* =========================================================
+   构建界面
+   ========================================================= */
+const grid = document.getElementById('grid');
+const panel = document.getElementById('panel');
+const glist = document.getElementById('glist');
+const trend = document.getElementById('trend');
+const tip = document.getElementById('tip');
+const legend = document.getElementById('legend');
+
+const byZ = {};
+DATA.forEach(e=>byZ[e.z]=e);
+
+function rgba(hex,a){
+  const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
+  return `rgba(${r},${g},${b},${a})`;
+}
+
+/* --- 主表格 --- */
+function buildTable(){
+  const frag = document.createDocumentFragment();
+
+  // 顶部族标头
+  const gNames = ["ⅠA","ⅡA","ⅢB","ⅣB","ⅤB","ⅥB","ⅦB","Ⅷ","Ⅷ","Ⅷ","ⅠB","ⅡB","ⅢA","ⅣA","ⅤA","ⅥA","ⅦA","0"];
+  gNames.forEach((g,i)=>{
+    const d=document.createElement('div');
+    d.className='gh'+(i<12?' sub':' main');
+    d.style.gridColumn=i+2; d.style.gridRow=1;
+    d.textContent=g;
+    frag.appendChild(d);
+  });
+  // 左侧周期标号
+  for(let p=1;p<=7;p++){
+    const d=document.createElement('div');
+    d.className='ph';
+    d.style.gridColumn=1; d.style.gridRow=p+1;
+    d.textContent=p;
+    frag.appendChild(d);
+  }
+
+  DATA.forEach(el=>{
+    const isF = (el.c==='lanth'||el.c==='actin');
+    // 课本式：La(57)、Ac(89) 同时放在主表第ⅢB族的位置，下面再列完整的镧系/锕系两行
+    const inMain = !isF || el.z===57 || el.z===89;
+    if(!inMain) return;
+    const cell = makeCell(el);
+    cell.style.gridColumn = (isF ? 3 : el.g) + 1;
+    cell.style.gridRow = el.p + 1;
+    frag.appendChild(cell);
+  });
+  // 镧系
+  DATA.filter(e=>e.c==='lanth').forEach((el,i)=>{
+    const cell = makeCell(el);
+    cell.style.gridColumn = 4+i;
+    cell.style.gridRow = 10;
+    frag.appendChild(cell);
+  });
+  // 锕系
+  DATA.filter(e=>e.c==='actin').forEach((el,i)=>{
+    const cell = makeCell(el);
+    cell.style.gridColumn = 4+i;
+    cell.style.gridRow = 11;
+    frag.appendChild(cell);
+  });
+  // 行标签
+  const lab1 = document.createElement('div');
+  lab1.className='fLabelCell'; lab1.textContent='镧系'; lab1.style.gridColumn='1 / span 3'; lab1.style.gridRow='10';
+  const lab2 = document.createElement('div');
+  lab2.className='fLabelCell'; lab2.textContent='锕系'; lab2.style.gridColumn='1 / span 3'; lab2.style.gridRow='11';
+  frag.appendChild(lab1); frag.appendChild(lab2);
+
+  grid.appendChild(frag);
+}
+
+function makeCell(el){
+  const c = CAT[el.c];
+  const cell = document.createElement('div');
+  cell.className='cell';
+  cell.dataset.z = el.z;
+  cell.style.setProperty('--c-bg', rgba(c.color,.10));
+  cell.style.setProperty('--c-bd', rgba(c.color,.36));
+  cell.style.setProperty('--c-fg', c.color);
+  if(el.n){
+    // 课本式：左上角原子序数，中间大字中文名，下方小字元素符号
+    cell.innerHTML = `<span class="z">${el.z}</span><span class="nm">${el.n}</span><span class="sym">${el.s}</span>`;
+  } else {
+    // 104 号以后无中文名，直接以符号为主体
+    cell.classList.add('noname');
+    cell.innerHTML = `<span class="z">${el.z}</span><span class="sym">${el.s}</span>`;
+  }
+  cell.addEventListener('click',()=>select(el.z));
+  cell.addEventListener('mouseenter',e=>showTip(el,e));
+  cell.addEventListener('mousemove',e=>moveTip(e));
+  cell.addEventListener('mouseleave',hideTip);
+  return cell;
+}
+
+/* --- tooltip --- */
+function showTip(el,e){
+  const c=CAT[el.c];
+  tip.innerHTML = `${el.n||el.en} <b>${el.s}</b> <span style="color:${c.color};margin-left:6px">${c.label}</span>`;
+  tip.style.opacity=1;
+  moveTip(e);
+}
+function moveTip(e){
+  const x = Math.min(e.clientX+14, window.innerWidth-190);
+  const y = e.clientY+20;
+  tip.style.left = x+'px';
+  tip.style.top = y+'px';
+}
+function hideTip(){ tip.style.opacity=0; }
+
+/* --- 详情 --- */
+function select(z){
+  const el = byZ[z];
+  if(!el) return;
+  document.querySelectorAll('.cell.sel').forEach(c=>c.classList.remove('sel'));
+  // La、Ac 在主表与镧系/锕系行各有一个方格，需同时高亮
+  document.querySelectorAll(`.cell[data-z="${z}"]`).forEach(t=>t.classList.add('sel'));
+  renderPanel(el);
+  syncPills();
+}
+
+function positionText(el){
+  if(el.c==='lanth') return `第${el.p}周期 · 镧系`;
+  if(el.c==='actin') return `第${el.p}周期 · 锕系`;
+  return `第${el.p}周期 · 第${GROUP_NAME[el.g]}族`;
+}
+
+function renderPanel(el){
+  const c = CAT[el.c];
+  const props = el.pr.split('|').map(p=>`<li>${p}</li>`).join('');
+  const shells = shellsOf(el.cfg);
+  const full = fullCfg(el.cfg);
+  const v = valenceOf(el);
+  const rx = RX[el.z];
+  const tps = topicsOf(el);
+  panel.style.setProperty('--c', c.color);
+  panel.style.setProperty('--c-bd', rgba(c.color,.45));
+  panel.style.setProperty('--c-a', rgba(c.color,.16));
+
+  const lewisBlock = v !== null
+    ? `<div class="lwWrap">${lewisHTML(el)}<div class="lwNote">${lewisNote(el, v)}</div></div>`
+    : `<div class="lwWrap"><div class="lwNote">过渡金属（含镧系、锕系）原子不写简单电子式，通常用价电子排布表示：<br><b>${el.cfg.replace(/^\[[A-Za-z]+\]/,'')}</b></div></div>`;
+
+  const rxBlock = rx
+    ? `<div class="pSec">
+        <h4>常见反应</h4>
+        <ul class="rxl">${rx.map(r=>`<li><span class="eq">${eqHTML(r)}</span>${r[3]?`<small>${r[3]}</small>`:''}</li>`).join('')}</ul>
+      </div>`
+    : '';
+
+  let tpBlock = '';
+  if(tps.length){
+    tpBlock = `<div class="tpBtns">${tps.map(id=>{
+      const t = TOPICS.find(x=>x.id===id);
+      return `<button class="goTopic" data-topic="${id}">查看《${t.name}》专题 →</button>`;
+    }).join('')}</div>`;
+  }
+
+  panel.innerHTML = `
+    <div class="pHead">
+      <div class="pSym">${el.s}</div>
+      <div>
+        <div class="pName">${el.n||el.en}<span>${el.n?el.en:'超重元素 · 中文名从略'}</span></div>
+        <div class="pBadges">
+          <span class="badge">${c.label}</span>
+          <span class="badge ghost">${positionText(el)}</span>
+        </div>
+      </div>
+    </div>
+    <div class="pGrid">
+      <div><i>原子序数</i><b>${el.z}</b></div>
+      <div><i>相对原子质量</i><b>${el.m}</b></div>
+      <div><i>常温状态</i><b>${el.st}态</b></div>
+      <div><i>常见化合价</i><b>${el.v}</b></div>
+    </div>
+    <div class="pSec">
+      <h4>原子结构</h4>
+      <div class="asWrap">
+        ${atomicSVG(shells, el.z, c.color)}
+        <div class="asMeta">
+          <i>电子层排布</i><b>${shells.join(",")}</b>
+          <i>最外层电子数</i><b>${shells[shells.length-1]}</b>
+          <i>电子层数</i><b>${shells.length}</b>
+        </div>
+      </div>
+    </div>
+    <div class="pSec">
+      <h4>电子排布式</h4>
+      <div class="cfgLine">
+        <div><span>简化式</span><b>${el.cfg}</b></div>
+        <div><span>完整式</span><b class="s">${full}</b></div>
+      </div>
+    </div>
+    <div class="pSec">
+      <h4>电子式</h4>
+      ${lewisBlock}
+    </div>
+    <div class="pSec">
+      <h4>主要性质</h4>
+      <ul>${props}</ul>
+    </div>
+    ${rxBlock}
+    <div class="pSec">
+      <h4>用途 / 存在</h4>
+      <p>${el.u}</p>
+    </div>
+    ${el.t?`<div class="pTip"><span>考点提示</span>${el.t}</div>`:''}
+    ${tpBlock}
+  `;
+  panel.scrollTop = 0;
+}
+
+/* --- 空面板 --- */
+function emptyPanel(){
+  panel.style.setProperty('--c','#4dabf7');
+  panel.innerHTML = `
+    <div class="empty">
+      <div class="ico">⌘</div>
+      <p><b>点击左侧任意方格</b><br>查看该元素的名称、电子排布、<br>化合价、主要性质与考点</p>
+      <p style="font-size:11.5px;color:#4b5866">也可以直接用上方搜索框<br>输入「Fe」「铁」或「26」</p>
+    </div>`;
+}
+
+/* =========================================================
+   筛选
+   ========================================================= */
+let currentFilter = {type:'all'};
+
+function buildFilters(){
+  const rowP = document.getElementById('rowPeriod');
+  const rowG = document.getElementById('rowGroup');
+  // 「全部元素」重置
+  const allChip = document.querySelector('.chip[data-f="all"]');
+  allChip.onclick = ()=>{
+    document.getElementById('search').value='';
+    setFilter({type:'all'});
+  };
+  [1,2,3,4,5,6,7].forEach(p=>{
+    const b = document.createElement('div');
+    b.className='chip'; b.dataset.f='p'+p; b.textContent='第'+p+'周期';
+    b.onclick=()=>setFilter({type:'p',v:p});
+    rowP.appendChild(b);
+  });
+  const dl = document.createElement('div'); dl.className='divider'; rowP.appendChild(dl);
+  ['lanth','actin'].forEach(k=>{
+    const b=document.createElement('div');
+    b.className='chip'; b.dataset.f='f-'+k; b.textContent = k==='lanth'?'镧系':'锕系';
+    b.onclick=()=>setFilter({type:'f',v:k});
+    rowP.appendChild(b);
+  });
+
+  ['ⅠA','ⅡA','ⅢA','ⅣA','ⅤA','ⅥA','ⅦA','0'].forEach(g=>{
+    const b=document.createElement('div');
+    b.className='chip'; b.dataset.f='g-'+g; b.textContent=g;
+    b.onclick=()=>setFilter({type:'g',v:g});
+    rowG.appendChild(b);
+  });
+  const d2=document.createElement('div'); d2.className='divider'; rowG.appendChild(d2);
+  ['ⅢB','ⅣB','ⅤB','ⅥB','ⅦB','Ⅷ','ⅠB','ⅡB'].forEach(g=>{
+    const b=document.createElement('div');
+    b.className='chip'; b.dataset.f='g-'+g; b.textContent=g;
+    b.onclick=()=>setFilter({type:'g',v:g});
+    rowG.appendChild(b);
+  });
+  // 过渡金属（d 区：ⅢB~ⅡB 共 10 列）
+  const d3=document.createElement('div'); d3.className='divider'; rowG.appendChild(d3);
+  const bt=document.createElement('div');
+  bt.className='chip'; bt.dataset.f='cat-transition'; bt.textContent='过渡金属';
+  bt.onclick=()=>setFilter({type:'cat',v:'transition'});
+  rowG.appendChild(bt);
+}
+
+function match(el){
+  const f = currentFilter;
+  if(f.type==='all') return true;
+  if(f.type==='p') return el.p===f.v;
+  if(f.type==='f') return el.c===f.v;
+  if(f.type==='cat') return el.c===f.v;
+  if(f.type==='g'){
+    if(el.c==='lanth'||el.c==='actin'){
+      // 镧系属ⅢB，锕系属ⅢB
+      return f.v==='ⅢB';
+    }
+    return GROUP_NAME[el.g]===f.v;
+  }
+  return true;
+}
+
+function setFilter(f){
+  if(!f || ['all','p','f','g','cat'].indexOf(f.type) < 0) f = {type:'all'};
+  currentFilter = f;
+  // 更新 chip 状态
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));
+  let key = 'all';
+  if(f.type==='p') key='p'+f.v;
+  if(f.type==='f') key='f-'+f.v;
+  if(f.type==='g') key='g-'+f.v;
+  if(f.type==='cat') key='cat-'+f.v;
+  const el = document.querySelector(`.chip[data-f="${key}"]`);
+  if(el) el.classList.add('on');
+
+  // 高亮/淡化
+  document.querySelectorAll('.cell').forEach(cell=>{
+    const el = byZ[+cell.dataset.z];
+    if(f.type==='all'){ cell.classList.remove('dim'); cell.classList.remove('hit'); }
+    else if(match(el)){ cell.classList.remove('dim'); cell.classList.add('hit'); }
+    else { cell.classList.add('dim'); cell.classList.remove('hit'); }
+  });
+
+  // 规律提示
+  if(f.type==='all') trend.innerHTML = TREND.all;
+  else if(f.type==='p') trend.innerHTML = TREND['p'+f.v];
+  else if(f.type==='f') trend.innerHTML = TREND['f:'+f.v];
+  else if(f.type==='g') trend.innerHTML = TREND['group:'+f.v] || '';
+  else if(f.type==='cat') trend.innerHTML = TREND['cat:'+f.v] || '';
+
+  // 组内元素标签
+  renderGList();
+  // 提示条高度可能变化，重新按可用高度适配方格尺寸
+  resize();
+
+  // 自动选中该组第一个元素
+  if(f.type!=='all'){
+    const first = DATA.find(e=>match(e));
+    if(first) select(first.z);
+  }
+}
+
+/* --- 组内元素快速切换标签 --- */
+function renderGList(){
+  if(currentFilter.type==='all'){
+    glist.classList.remove('show');
+    glist.innerHTML='';
+    return;
+  }
+  const list = DATA.filter(match);
+  const f = currentFilter;
+  let label='';
+  if(f.type==='p') label='第'+f.v+'周期';
+  if(f.type==='f') label = f.v==='lanth'?'镧系':'锕系';
+  if(f.type==='g') label='第'+f.v+'族';
+  if(f.type==='cat') label='过渡金属';
+  glist.innerHTML = `<span class="glabel">${label} · ${list.length} 种元素</span>` + list.map(el=>{
+    const c = CAT[el.c];
+    return `<span class="gpill" data-z="${el.z}" style="--c-bd:${rgba(c.color,.42)};--c-bg:${rgba(c.color,.10)};--c-fg:${c.color}">${el.s}</span>`;
+  }).join('');
+  glist.classList.add('show');
+  glist.querySelectorAll('.gpill').forEach(p=>{ p.onclick=()=>select(+p.dataset.z); });
+  syncPills();
+}
+
+function syncPills(){
+  const sel = document.querySelector('.cell.sel');
+  const z = sel ? +sel.dataset.z : null;
+  glist.querySelectorAll('.gpill').forEach(p=>p.classList.toggle('on', +p.dataset.z===z));
+}
+
+/* =========================================================
+   搜索
+   ========================================================= */
+document.getElementById('search').addEventListener('input', e=>{
+  const q = e.target.value.trim().toLowerCase();
+  if(!q){
+    document.querySelectorAll('.cell').forEach(c=>{c.classList.remove('dim');c.classList.remove('hit')});
+    if(currentFilter.type==='all') setFilter({type:'all'});
+    return;
+  }
+  let firstHit = null;
+  document.querySelectorAll('.cell').forEach(cell=>{
+    const el = byZ[+cell.dataset.z];
+    const hit = el.s.toLowerCase()===q || el.s.toLowerCase().startsWith(q)
+      || el.n.includes(q) || el.en.toLowerCase().startsWith(q)
+      || String(el.z)===q;
+    cell.classList.toggle('dim', !hit);
+    cell.classList.toggle('hit', hit);
+    if(hit && !firstHit) firstHit = el;
+  });
+  if(firstHit) select(firstHit.z);
+});
+
+/* =========================================================
+   图例 + 自适应尺寸
+   ========================================================= */
+function buildLegend(){
+  Object.values(CAT).forEach(c=>{
+    const s = document.createElement('span');
+    s.innerHTML = `<i style="background:${c.color}"></i>${c.label}`;
+    legend.appendChild(s);
+  });
+  const s2 = document.createElement('span');
+  s2.innerHTML = `<i style="background:transparent;border:1px solid #5d6b7d"></i>点方格看性质`;
+  legend.appendChild(s2);
+}
+
+const scroller = document.getElementById('scrollX');
+function resize(){
+  const w = scroller.clientWidth - 8;
+  const h = scroller.clientHeight - 6;
+  const gap = 5;
+  // 宽度约束：20px 周期列 + 18 列方格 + 18 个间隙
+  const csW = (w - 20 - gap*18) / 18;
+  // 高度约束：表头 19 + 7 行主表 + 间隔 11 + 镧系/锕系 2 行 + 10 个间隙 = 80 + 9*cs
+  const csH = (h - 80) / 9;
+  let cs = Math.min(csW, csH);
+  cs = Math.max(26, Math.min(72, cs));
+  document.documentElement.style.setProperty('--cs', cs.toFixed(2)+'px');
+  document.documentElement.style.setProperty('--gap', gap+'px');
+}
+window.addEventListener('resize', resize);
+window.addEventListener('load', resize);
+
+/* =========================================================
+   重点专题视图
+   ========================================================= */
+let curTopic = TOPICS[0].id;
+let curView = 'table';
+
+function renderTopicList(){
+  const nav = document.getElementById('tNav');
+  nav.innerHTML = `<h3>专题训练</h3>` + TOPICS.map(t=>`
+    <div class="tItem${t.id===curTopic?' on':''}" data-id="${t.id}" style="--c-bd:${rgba(t.color,.45)};--c-fg:${t.color}">
+      <b>${t.sym}</b>
+      <div><div class="tn">${t.name}</div><div class="ts">${t.sub}</div></div>
+    </div>`).join('');
+  nav.querySelectorAll('.tItem').forEach(it=>{ it.onclick = ()=>openTopic(it.dataset.id); });
+}
+
+function expHTML(list){
+  if(!list || !list.length) return '';
+  return `<div class="tBlock">
+    <h3>实验探究<em>操作 · 现象 · 结论</em></h3>
+    <div class="expList">${list.map((e,i)=>`
+      <div class="expCard">
+        <div class="expVis">${VIS[e.vis]||''}</div>
+        <div class="expBody">
+          <h4><b>实验 ${i+1}</b>${e.t}</h4>
+          <div class="expRow"><span>操作</span><p>${e.op}</p></div>
+          <div class="expRow"><span>现象</span><ul class="expPh">${e.ph.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+          <div class="expRow"><span>结论</span><p>${e.cl}</p></div>
+          ${e.eq?`<div class="expEq"><span class="eq">${eqHTML(e.eq)}</span></div>`:''}
+        </div>
+      </div>`).join('')}</div>
+  </div>`;
+}
+
+function openTopic(id){
+  const t = TOPICS.find(x=>x.id===id) || TOPICS[0];
+  curTopic = t.id;
+  const body = document.getElementById('tBody');
+  const head = t.table.head;
+  const rows = t.table.rows.map(r=>{
+    if(r.length === 2) return `<tr><th>${r[0]}</th><td colspan="${head.length-1}">${r[1]}</td></tr>`;
+    return `<tr><th>${r[0]}</th>${r.slice(1).map(x=>`<td>${x}</td>`).join('')}</tr>`;
+  }).join('');
+  body.innerHTML = `
+    <div class="tHead">
+      <h2>${t.name}<small>${t.sub}</small></h2>
+      <p>${t.intro}</p>
+    </div>
+    <div class="tBlock">
+      <h3>性质对比<em>横向比较，抓住递变规律</em></h3>
+      <div class="cmpWrap"><table class="cmp">
+        <thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead>
+        <tbody>${rows}</tbody>
+      </table></div>
+    </div>
+    ${expHTML(EXP[t.id])}
+    <div class="tBlock">
+      <h3>常见反应<em>方程式 + 现象 + 考点</em></h3>
+      <div class="rxList">${t.rx.map(r=>`<div class="rxItem"><span class="eq">${eqHTML(r)}</span>${r[3]?`<small>${r[3]}</small>`:''}</div>`).join('')}</div>
+    </div>
+    <div class="tBlock">
+      <h3>易错点与口诀</h3>
+      <ul class="tips">${t.tips.map(x=>`<li>${x}</li>`).join('')}</ul>
+    </div>`;
+  body.scrollTop = 0;
+  renderTopicList();
+}
+
+function switchView(v){
+  curView = v;
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on', b.dataset.view===v));
+  document.getElementById('viewTable').style.display = (v==='table') ? 'flex' : 'none';
+  document.getElementById('viewTopic').classList.toggle('on', v==='topic');
+  if(v==='table') setTimeout(resize, 0);
+}
+
+/* =========================================================
+   初始化
+   ========================================================= */
+buildTable();
+buildFilters();
+buildLegend();
+emptyPanel();
+resize();
+trend.innerHTML = TREND.all;
+// 默认选中 Fe，直接展示一个示例
+select(26);
+
+document.querySelectorAll('.tab').forEach(b=>{
+  b.onclick = ()=>switchView(b.dataset.view);
+});
+panel.addEventListener('click', e=>{
+  const b = e.target.closest('.goTopic');
+  if(b){ switchView('topic'); openTopic(b.dataset.topic); }
+});
+renderTopicList();
+openTopic(curTopic);
+
+document.addEventListener('keydown', e=>{
+  if(e.key==='Escape'){
+    document.getElementById('search').value='';
+    setFilter({type:'all'});
+  }
+});
+</script>
+</body>
+</html>
